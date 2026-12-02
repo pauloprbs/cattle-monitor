@@ -1,0 +1,47 @@
+import numpy as np
+import pytest
+
+torch = pytest.importorskip("torch")
+
+from cattle_monitor.behavior import metrics as M  # noqa: E402
+from cattle_monitor.behavior.data import FeatureDataset, augment, to_tensor  # noqa: E402
+from cattle_monitor.behavior.model import CNNLSTM, LSTMHead  # noqa: E402
+
+
+def test_head_shapes():
+    head = LSTMHead(512, 64, 1, 5, 0.1)
+    assert head(torch.randn(3, 16, 512)).shape == (3, 5)
+
+
+@pytest.mark.parametrize("trainable, expect_layer4", [([], False), (["layer4"], True)])
+def test_cnnlstm_freezing(trainable, expect_layer4):
+    m = CNNLSTM(5, 32, 1, 0.0, trainable_layers=trainable, pretrained=False)
+    assert all(p.requires_grad == expect_layer4 for p in m.backbone.layer4.parameters())
+    assert not any(p.requires_grad for p in m.backbone.layer1.parameters())
+    m.train()
+    assert not m.backbone.bn1.training  # congelado fica em eval
+    out = m(torch.randn(2, 4, 3, 64, 64))
+    assert out.shape == (2, 5)
+
+
+def test_to_tensor_and_augment():
+    frames = np.full((16, 8, 8, 3), 128, np.uint8)
+    frames[:, :, 0] = 0
+    aug = augment(frames, np.random.default_rng(0))
+    assert aug.shape == frames.shape and aug.dtype == np.uint8
+    assert to_tensor(frames).shape == (16, 3, 8, 8)
+
+
+def test_feature_dataset():
+    ds = FeatureDataset(np.zeros((4, 16, 512), np.float16), np.array([0, 1, 2, 3]))
+    x, y = ds[2]
+    assert x.shape == (16, 512) and x.dtype == torch.float32 and y == 2
+
+
+def test_metrics(tmp_path):
+    m = M.compute([0, 0, 1, 2], [0, 1, 1, 2], ["a", "b", "c"])
+    assert m["accuracy"] == 0.75
+    assert m["confusion_matrix"] == [[1, 1, 0], [0, 1, 0], [0, 0, 1]]
+    assert m["per_class"]["c"]["f1"] == 1.0
+    M.save(m, tmp_path)
+    assert (tmp_path / "metrics.json").is_file() and (tmp_path / "confusion_matrix.csv").is_file()
