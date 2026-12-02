@@ -78,6 +78,10 @@ def main() -> None:
     ap.add_argument("--epochs", type=int)
     ap.add_argument("--num-workers", type=int)
     ap.add_argument("--augment", action="store_true", help="liga augmentação (só finetune)")
+    ap.add_argument("--temporal", choices=["lstm", "center", "mean"], default="lstm",
+                    help="só frozen: lstm = 16 frames em ordem; center = só o frame central "
+                         "(quadro-chave); mean = média dos 16 frames (sem ordem)")
+    ap.add_argument("--seed", type=int)
     ap.add_argument("--run-name")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args()
@@ -92,8 +96,14 @@ def main() -> None:
         tcfg["num_workers"] = args.num_workers
     if args.augment:
         mcfg["augment"] = True
+    if args.seed is not None:
+        tcfg["seed"] = args.seed
+    if args.temporal != "lstm" and args.mode != "frozen":
+        ap.error("--temporal center/mean só existe no modo frozen")
     run = args.run_name or {"frozen": "A_frozen", "finetune": "B_finetune"}[args.mode] + (
-        "_aug" if mcfg.get("augment") else "")
+        "_aug" if mcfg.get("augment") else "") + (
+        f"_{args.temporal}" if args.temporal != "lstm" else "") + (
+        f"_s{args.seed}" if args.seed is not None else "")
     out_dir = cfg["results_dir"] / run
     out_dir.mkdir(parents=True, exist_ok=True)
     log = setup_logging("INFO", json_file=out_dir / "train.jsonl").getChild("train")
@@ -107,8 +117,12 @@ def main() -> None:
 
     if args.mode == "frozen":
         z = np.load(prep / f"features_resnet18_w{window}_c{crop}.npz")
-        split = z["split"]
-        sets = {s: FeatureDataset(z["feats"][split == s], z["labels"][split == s]) for s in ("train", "val", "test")}
+        split, feats = z["split"], z["feats"]
+        if args.temporal == "center":  # sequência de 1 passo: o quadro-chave anotado
+            feats = feats[:, window // 2:window // 2 + 1]
+        elif args.temporal == "mean":
+            feats = feats.astype(np.float32).mean(axis=1, keepdims=True)
+        sets = {s: FeatureDataset(feats[split == s], z["labels"][split == s]) for s in ("train", "val", "test")}
         train_labels = z["labels"][split == "train"]
         model = LSTMHead(FEATURE_DIM, mc["lstm_hidden"], mc["lstm_layers"], len(CLASSES), mc["dropout"])
         params = [{"params": model.parameters(), "lr": mcfg["lr"]}]
@@ -142,7 +156,8 @@ def main() -> None:
                               "n": {s: len(d) for s, d in sets.items()},
                               "train_dist": dict(Counter(CLASSES[i] for i in train_labels))})
     (out_dir / "config.yaml").write_text(
-        yaml.safe_dump(_plain({**cfg, "run": run, "mode": args.mode}), allow_unicode=True), encoding="utf-8")
+        yaml.safe_dump(_plain({**cfg, "run": run, "mode": args.mode, "temporal": args.temporal}),
+                       allow_unicode=True), encoding="utf-8")
 
     best_f1, best_epoch, history = -1.0, -1, []
     t0 = time.time()
