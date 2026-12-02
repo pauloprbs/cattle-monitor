@@ -220,3 +220,5 @@ __marimo__/
 .blend1
 __pycache__
 data/
+# checkpoints de treino (métricas em results/ são versionadas)
+results/**/*.pt
