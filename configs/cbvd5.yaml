@@ -1,0 +1,46 @@
+# Classificador de comportamento no CBVD-5 (baselines A e B).
+# Caminhos relativos são resolvidos a partir da raiz do repositório.
+# No Nitro 5 (GTX 1650, 4 GB): use --batch-size 4 no finetune.
+
+data:
+  root: data/cbvd-5
+  prep_dir: data/cbvd-5-prep          # samples.csv, tiras JPEG e features
+  videos_subdir: videos/videos
+  # ava_test é cópia do ava_val: não usar. train+val são juntados e redivididos.
+  ann_files: [annotations/ava_train_v2.1.csv, annotations/ava_val_v2.1.csv]
+
+split:
+  block_size: 10          # IDs de vídeo contíguos ficam no mesmo split
+  fractions: [0.7, 0.15, 0.15]
+  seed: 42
+
+clip:
+  window: 16              # frames (25 fps -> 0,64 s), decidido em 02/Dez/2026
+  crop: 224
+
+model:
+  lstm_hidden: 256
+  lstm_layers: 1
+  dropout: 0.3
+
+frozen:                   # baseline A: features pré-extraídas, só a LSTM treina
+  batch_size: 256
+  epochs: 60
+  lr: 1.0e-3
+
+finetune:                 # baseline B: layer4 da ResNet18 + LSTM
+  trainable_layers: [layer4]
+  batch_size: 16
+  epochs: 15
+  lr_head: 1.0e-3
+  lr_backbone: 1.0e-4
+  augment: false          # false = comparação justa com A (que não tem augmentação)
+
+train:
+  weight_decay: 1.0e-4
+  patience: 6             # early stopping por macro-F1 no val
+  class_weighting: inverse_sqrt   # inverse_sqrt | none
+  num_workers: 6
+  seed: 42
+
+results_dir: results
