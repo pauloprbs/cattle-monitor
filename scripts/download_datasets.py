@@ -87,10 +87,12 @@ def download_8calves(data_dir: Path) -> str:
 # ------------------------------------------------------------------
 def download_cbvd5(data_dir: Path) -> str:
     print("=== CBVD-5 ===")
-    kaggle = shutil.which("kaggle")
+    # Procura no PATH e também ao lado do Python em uso (venv não ativado).
+    kaggle = shutil.which("kaggle") or shutil.which("kaggle", path=str(Path(sys.executable).parent))
     if kaggle is None:
         print("AVISO: kaggle CLI não encontrado. Instale com: pip install kaggle")
-        print("E configure ~/.kaggle/kaggle.json (gerado em kaggle.com/settings).")
+        print("Autenticação: token KGAT_... (kaggle.com/settings) em ~/.kaggle/access_token")
+        print("ou na variável KAGGLE_API_TOKEN (o antigo ~/.kaggle/kaggle.json também serve).")
         print("Pulando CBVD-5.")
         return SKIPPED
 

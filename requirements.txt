@@ -1,1 +1,3 @@
-pytest
+﻿pytest
+kaggle
+six  # kaggle 2.2.5 importa six mas não declara a dependência

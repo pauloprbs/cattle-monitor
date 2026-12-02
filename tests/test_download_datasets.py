@@ -13,7 +13,7 @@ spec.loader.exec_module(dd)
 
 @pytest.mark.parametrize("fn", [dd.download_8calves, dd.download_cbvd5])
 def test_skips_when_tool_missing(fn, tmp_path, monkeypatch):
-    monkeypatch.setattr(dd.shutil, "which", lambda _: None)
+    monkeypatch.setattr(dd.shutil, "which", lambda *a, **k: None)
     assert fn(tmp_path) == dd.SKIPPED
     assert not (tmp_path / "cbvd-5").exists()
 
