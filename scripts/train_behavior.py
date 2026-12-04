@@ -4,6 +4,8 @@
     python scripts/train_behavior.py --mode frozen
     # B: mesmo modelo, layer4 da ResNet18 descongelada (lê as tiras JPEG)
     python scripts/train_behavior.py --mode finetune [--batch-size 4]
+    # Ablação temporal: só o quadro central (A ou B); média dos frames (só A)
+    python scripts/train_behavior.py --mode finetune --temporal center
 
 Seleção do melhor checkpoint por macro-F1 no val; métricas finais no test.
 Saídas em results/<run>/: metrics.json, confusion_matrix.csv, history.csv, config.yaml, best.pt
@@ -79,8 +81,8 @@ def main() -> None:
     ap.add_argument("--num-workers", type=int)
     ap.add_argument("--augment", action="store_true", help="liga augmentação (só finetune)")
     ap.add_argument("--temporal", choices=["lstm", "center", "mean"], default="lstm",
-                    help="só frozen: lstm = 16 frames em ordem; center = só o frame central "
-                         "(quadro-chave); mean = média dos 16 frames (sem ordem)")
+                    help="lstm = 16 frames em ordem; center = só o frame central "
+                         "(quadro-chave); mean = média dos 16 frames, sem ordem (só frozen)")
     ap.add_argument("--seed", type=int)
     ap.add_argument("--run-name")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -98,8 +100,8 @@ def main() -> None:
         mcfg["augment"] = True
     if args.seed is not None:
         tcfg["seed"] = args.seed
-    if args.temporal != "lstm" and args.mode != "frozen":
-        ap.error("--temporal center/mean só existe no modo frozen")
+    if args.temporal == "mean" and args.mode != "frozen":
+        ap.error("--temporal mean só existe no modo frozen")
     run = args.run_name or {"frozen": "A_frozen", "finetune": "B_finetune"}[args.mode] + (
         "_aug" if mcfg.get("augment") else "") + (
         f"_{args.temporal}" if args.temporal != "lstm" else "") + (
@@ -131,7 +133,8 @@ def main() -> None:
         rows = read_samples_csv(prep / "samples.csv")
         clips_dir = prep / f"clips_w{window}_c{crop}"
         sets = {s: StripDataset([r for r in rows if r["split"] == s], clips_dir, window,
-                                train_aug=(s == "train" and mcfg.get("augment", False)))
+                                train_aug=(s == "train" and mcfg.get("augment", False)),
+                                center_only=(args.temporal == "center"))
                 for s in ("train", "val", "test")}
         train_labels = [r["label"] for r in rows if r["split"] == "train"]
         model = CNNLSTM(len(CLASSES), mc["lstm_hidden"], mc["lstm_layers"], mc["dropout"],

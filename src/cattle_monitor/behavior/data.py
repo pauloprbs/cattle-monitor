@@ -30,9 +30,13 @@ def augment(frames: np.ndarray, rng: np.random.Generator) -> np.ndarray:
 
 
 class StripDataset(Dataset):
-    def __init__(self, rows: list[dict], clips_dir: Path, window: int, train_aug: bool = False) -> None:
+    """Tiras JPEG -> (T, 3, H, W). `center_only=True` devolve só o quadro central
+    (o quadro-chave anotado, índice window // 2), com T = 1."""
+
+    def __init__(self, rows: list[dict], clips_dir: Path, window: int, train_aug: bool = False,
+                 center_only: bool = False) -> None:
         self.rows, self.clips_dir, self.window = rows, Path(clips_dir), window
-        self.train_aug = train_aug
+        self.train_aug, self.center_only = train_aug, center_only
 
     def __len__(self) -> int:
         return len(self.rows)
@@ -40,6 +44,8 @@ class StripDataset(Dataset):
     def __getitem__(self, i: int) -> tuple[torch.Tensor, int]:
         r = self.rows[i]
         frames = load_strip(self.clips_dir / f"{r['sample_id']}.jpg", self.window)
+        if self.center_only:
+            frames = frames[self.window // 2:self.window // 2 + 1]
         if self.train_aug:
             # torch.initial_seed() muda por worker e por época -> augmentação não se repete.
             frames = augment(frames, np.random.default_rng([torch.initial_seed() % 2**32, i]))

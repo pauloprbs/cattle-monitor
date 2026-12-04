@@ -4,7 +4,7 @@ import pytest
 torch = pytest.importorskip("torch")
 
 from cattle_monitor.behavior import metrics as M  # noqa: E402
-from cattle_monitor.behavior.data import FeatureDataset, augment, to_tensor  # noqa: E402
+from cattle_monitor.behavior.data import FeatureDataset, StripDataset, augment, to_tensor  # noqa: E402
 from cattle_monitor.behavior.model import CNNLSTM, LSTMHead  # noqa: E402
 
 
@@ -45,3 +45,17 @@ def test_metrics(tmp_path):
     assert m["per_class"]["c"]["f1"] == 1.0
     M.save(m, tmp_path)
     assert (tmp_path / "metrics.json").is_file() and (tmp_path / "confusion_matrix.csv").is_file()
+
+
+@pytest.mark.parametrize("center_only, expect_t", [(False, 4), (True, 1)])
+def test_strip_dataset_center(tmp_path, center_only, expect_t):
+    cv2 = pytest.importorskip("cv2")
+    window, crop = 4, 8
+    strip = np.concatenate([np.full((crop, crop, 3), 60 * k, np.uint8) for k in range(window)], axis=1)
+    cv2.imwrite(str(tmp_path / "s0.png"), strip)
+    (tmp_path / "s0.png").rename(tmp_path / "s0.jpg")  # PNG sem perda; cv2 lê pelo conteúdo
+    ds = StripDataset([{"sample_id": "s0", "label": 3}], tmp_path, window, center_only=center_only)
+    x, y = ds[0]
+    assert x.shape == (expect_t, 3, crop, crop) and y == 3
+    if center_only:  # quadro window // 2 = 2 -> valor 120
+        assert torch.allclose(x, to_tensor(np.full((1, crop, crop, 3), 120, np.uint8)))
