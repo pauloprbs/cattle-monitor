@@ -105,6 +105,7 @@ Opções de `train_behavior.py`:
 | `--temporal center` | só o quadro anotado (A ou B) |
 | `--temporal mean` | média dos 16 frames, sem ordem (só A) |
 | `--augment` | flip horizontal + brilho/contraste (só B) |
+| `--lr-backbone X` | taxa de aprendizado do backbone (só B); sufixo `_lrbX` |
 | `--seed N` | semente; o nome do run ganha o sufixo `_sN` |
 | `--batch-size`, `--epochs`, `--num-workers` | sobrescrevem o YAML |
 | `--run-name` | nome da pasta em `results/` |

@@ -83,6 +83,7 @@ def main() -> None:
     ap.add_argument("--temporal", choices=["lstm", "center", "mean"], default="lstm",
                     help="lstm = 16 frames em ordem; center = só o frame central "
                          "(quadro-chave); mean = média dos 16 frames, sem ordem (só frozen)")
+    ap.add_argument("--lr-backbone", type=float, help="só finetune: sobrescreve finetune.lr_backbone")
     ap.add_argument("--seed", type=int)
     ap.add_argument("--run-name")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -100,11 +101,16 @@ def main() -> None:
         mcfg["augment"] = True
     if args.seed is not None:
         tcfg["seed"] = args.seed
+    if args.lr_backbone is not None:
+        if args.mode != "finetune":
+            ap.error("--lr-backbone só existe no modo finetune")
+        mcfg["lr_backbone"] = args.lr_backbone
     if args.temporal == "mean" and args.mode != "frozen":
         ap.error("--temporal mean só existe no modo frozen")
     run = args.run_name or {"frozen": "A_frozen", "finetune": "B_finetune"}[args.mode] + (
         "_aug" if mcfg.get("augment") else "") + (
         f"_{args.temporal}" if args.temporal != "lstm" else "") + (
+        f"_lrb{args.lr_backbone:g}" if args.lr_backbone is not None else "") + (
         f"_s{args.seed}" if args.seed is not None else "")
     out_dir = cfg["results_dir"] / run
     out_dir.mkdir(parents=True, exist_ok=True)
