@@ -1,18 +1,18 @@
 # Comportamento no CBVD-5: baselines
 
-| métrica (test) | A_frozen | B_finetune | B_finetune_center | B_finetune_aug_center |
-|---|---|---|---|---|
-| acurácia | 0.688 | 0.774 | 0.768 | 0.764 |
-| macro-F1 | 0.651 | 0.704 | 0.719 | 0.689 |
-| macro-F1 (val) | 0.601 | 0.676 | 0.674 | 0.676 |
-| F1 alimentacao | 0.900 | 0.892 | 0.912 | 0.903 |
-| F1 bebendo | 0.605 | 0.620 | 0.672 | 0.596 |
-| F1 ruminacao | 0.594 | 0.777 | 0.743 | 0.772 |
-| F1 deitado | 0.384 | 0.412 | 0.435 | 0.384 |
-| F1 em_pe | 0.773 | 0.818 | 0.833 | 0.789 |
-| melhor época | 8 | 2 | 11 | 1 |
-| tempo de treino (s) | 11.9 | 2580.0 | 998.7 | 457.5 |
-| parâmetros treináveis | 789,765 | 9,183,493 | 9,183,493 | 9,183,493 |
+| métrica (test) | A_frozen | B_finetune | B_finetune_center | B_finetune_aug_center | B_finetune_center_lrb1e-05 |
+|---|---|---|---|---|---|
+| acurácia | 0.688 | 0.774 | 0.768 | 0.764 | 0.765 |
+| macro-F1 | 0.651 | 0.704 | 0.719 | 0.689 | 0.687 |
+| macro-F1 (val) | 0.601 | 0.676 | 0.674 | 0.676 | 0.627 |
+| F1 alimentacao | 0.900 | 0.892 | 0.912 | 0.903 | 0.903 |
+| F1 bebendo | 0.605 | 0.620 | 0.672 | 0.596 | 0.539 |
+| F1 ruminacao | 0.594 | 0.777 | 0.743 | 0.772 | 0.780 |
+| F1 deitado | 0.384 | 0.412 | 0.435 | 0.384 | 0.450 |
+| F1 em_pe | 0.773 | 0.818 | 0.833 | 0.789 | 0.764 |
+| melhor época | 8 | 2 | 11 | 1 | 1 |
+| tempo de treino (s) | 11.9 | 2580.0 | 998.7 | 457.5 | 449.7 |
+| parâmetros treináveis | 789,765 | 9,183,493 | 9,183,493 | 9,183,493 | 9,183,493 |
 
 ## A_frozen
 
@@ -101,3 +101,25 @@ Matriz de confusão (linhas = real):
 | ruminacao | 0 | 4 | 864 | 296 | 31 |
 | deitado | 0 | 0 | 143 | 146 | 17 |
 | em_pe | 127 | 34 | 22 | 11 | 642 |
+
+## B_finetune_center_lrb1e-05
+
+| classe | precisão | recall | F1 | suporte |
+|---|---|---|---|---|
+| alimentacao | 0.866 | 0.943 | 0.903 | 943 |
+| bebendo | 0.561 | 0.519 | 0.539 | 133 |
+| ruminacao | 0.833 | 0.733 | 0.780 | 1195 |
+| deitado | 0.370 | 0.575 | 0.450 | 306 |
+| em_pe | 0.815 | 0.719 | 0.764 | 836 |
+
+Acurácia 0.765 · macro-F1 0.687
+
+Matriz de confusão (linhas = real):
+
+| real \ previsto | alimentacao | bebendo | ruminacao | deitado | em_pe |
+|---|---|---|---|---|---|
+| alimentacao | 889 | 0 | 13 | 0 | 41 |
+| bebendo | 1 | 69 | 1 | 0 | 62 |
+| ruminacao | 1 | 3 | 876 | 289 | 26 |
+| deitado | 0 | 0 | 123 | 176 | 7 |
+| em_pe | 135 | 51 | 38 | 11 | 601 |

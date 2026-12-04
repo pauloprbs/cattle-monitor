@@ -25,6 +25,7 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
 | E03 | 02/12 | `A_frozen_{lstm,center,mean}_s{1,2,3}` | A: 16 frames x frame único x média | 0,708 / **0,720** / 0,704 | 0,641 / **0,666** / 0,646 | ~0,61 nas três | sequência não ajuda no A |
 | E04 | 04/12 | `B_finetune_center` | B só com o quadro anotado | 0,768 | **0,719** | 0,674 | sequência não ajuda no B |
 | E05 | 04/12 | `B_finetune_aug_center` | E04 + augmentação | 0,764 | 0,689 | 0,676 | não reduz o overfitting; empate no val |
+| E06 | 04/12 | `B_finetune_center_lrb1e-05` | E04 com taxa do backbone 1e-5 (era 1e-4) | 0,765 | 0,687 | 0,627 | pior no val; overfitting igual |
 
 ---
 
@@ -145,6 +146,29 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
 - **Leitura:** flip e brilho/contraste são fracos demais para 9 milhões de parâmetros. O pico na
   época 1 também sugere que a taxa de aprendizado do backbone (1e-4) é alta: a rede decora o treino
   antes de generalizar.
+
+### E06: B com frame único e taxa do backbone 10 vezes menor (04/12)
+
+- **Hipótese:** o pico na época 1 do E05 indica taxa de aprendizado alta. Com o backbone em
+  1e-5 (antes 1e-4), a rede deve demorar mais para decorar o treino e generalizar melhor.
+- **Comando:** `python scripts/train_behavior.py --mode finetune --temporal center --lr-backbone 1e-5 --num-workers 4`
+- **Comparar com:** E04 (mesma semente, 42).
+- **Resultado:**
+
+  | B, frame único | acurácia | macro-F1 | macro-F1 val | F1 bebendo | F1 ruminação | F1 deitado | melhor época |
+  |---|---|---|---|---|---|---|---|
+  | lr backbone 1e-4 (E04) | **0,768** | **0,719** | **0,674** | **0,672** | 0,743 | 0,435 | 11 |
+  | lr backbone 1e-5 | 0,765 | 0,687 | 0,627 | 0,539 | **0,780** | **0,450** | 1 |
+
+  Melhor val de novo na época 1; early stopping na 7. O F1 de treino foi a 0,98 na época 7, o
+  mesmo ritmo do E04.
+
+- **Conclusão:** baixar a taxa do backbone **não ajuda** e piora o val em 5 pp. A rede decora o
+  treino no mesmo ritmo; a cabeça (LSTM, lr 1e-3) sozinha já basta para isso.
+- **Leitura dos E04 a E06:** em três configurações diferentes, o macro-F1 val fica entre 0,63 e
+  0,68 e o melhor ponto vem cedo. O limite parece ser a diferença entre os vídeos de treino e os
+  de val/test (outras vacas, outros ângulos e iluminação), não a otimização. Ajustar
+  hiperparâmetro do mesmo modelo rende pouco; o que falta medir é a variação entre sementes.
 
 ---
 
