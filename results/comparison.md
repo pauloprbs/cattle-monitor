@@ -1,18 +1,18 @@
 # Comportamento no CBVD-5: baselines
 
-| métrica (test) | A_frozen | B_finetune | B_finetune_center |
-|---|---|---|---|
-| acurácia | 0.688 | 0.774 | 0.768 |
-| macro-F1 | 0.651 | 0.704 | 0.719 |
-| macro-F1 (val) | 0.601 | 0.676 | 0.674 |
-| F1 alimentacao | 0.900 | 0.892 | 0.912 |
-| F1 bebendo | 0.605 | 0.620 | 0.672 |
-| F1 ruminacao | 0.594 | 0.777 | 0.743 |
-| F1 deitado | 0.384 | 0.412 | 0.435 |
-| F1 em_pe | 0.773 | 0.818 | 0.833 |
-| melhor época | 8 | 2 | 11 |
-| tempo de treino (s) | 11.9 | 2580.0 | 998.7 |
-| parâmetros treináveis | 789,765 | 9,183,493 | 9,183,493 |
+| métrica (test) | A_frozen | B_finetune | B_finetune_center | B_finetune_aug_center |
+|---|---|---|---|---|
+| acurácia | 0.688 | 0.774 | 0.768 | 0.764 |
+| macro-F1 | 0.651 | 0.704 | 0.719 | 0.689 |
+| macro-F1 (val) | 0.601 | 0.676 | 0.674 | 0.676 |
+| F1 alimentacao | 0.900 | 0.892 | 0.912 | 0.903 |
+| F1 bebendo | 0.605 | 0.620 | 0.672 | 0.596 |
+| F1 ruminacao | 0.594 | 0.777 | 0.743 | 0.772 |
+| F1 deitado | 0.384 | 0.412 | 0.435 | 0.384 |
+| F1 em_pe | 0.773 | 0.818 | 0.833 | 0.789 |
+| melhor época | 8 | 2 | 11 | 1 |
+| tempo de treino (s) | 11.9 | 2580.0 | 998.7 | 457.5 |
+| parâmetros treináveis | 789,765 | 9,183,493 | 9,183,493 | 9,183,493 |
 
 ## A_frozen
 
@@ -79,3 +79,25 @@ Matriz de confusão (linhas = real):
 | ruminacao | 0 | 4 | 782 | 389 | 20 |
 | deitado | 0 | 0 | 96 | 197 | 13 |
 | em_pe | 80 | 30 | 14 | 12 | 700 |
+
+## B_finetune_aug_center
+
+| classe | precisão | recall | F1 | suporte |
+|---|---|---|---|---|
+| alimentacao | 0.873 | 0.936 | 0.903 | 943 |
+| bebendo | 0.652 | 0.549 | 0.596 | 133 |
+| ruminacao | 0.829 | 0.723 | 0.772 | 1195 |
+| deitado | 0.321 | 0.477 | 0.384 | 306 |
+| em_pe | 0.811 | 0.768 | 0.789 | 836 |
+
+Acurácia 0.764 · macro-F1 0.689
+
+Matriz de confusão (linhas = real):
+
+| real \ previsto | alimentacao | bebendo | ruminacao | deitado | em_pe |
+|---|---|---|---|---|---|
+| alimentacao | 883 | 1 | 12 | 2 | 45 |
+| bebendo | 2 | 73 | 1 | 0 | 57 |
+| ruminacao | 0 | 4 | 864 | 296 | 31 |
+| deitado | 0 | 0 | 143 | 146 | 17 |
+| em_pe | 127 | 34 | 22 | 11 | 642 |

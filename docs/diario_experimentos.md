@@ -24,7 +24,7 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
 | E02 | 02/12 | `B_finetune` | baseline B: layer4 descongelada | 0,774 | 0,704 | 0,676 | +5 pp sobre A; overfitting forte |
 | E03 | 02/12 | `A_frozen_{lstm,center,mean}_s{1,2,3}` | A: 16 frames x frame único x média | 0,708 / **0,720** / 0,704 | 0,641 / **0,666** / 0,646 | ~0,61 nas três | sequência não ajuda no A |
 | E04 | 04/12 | `B_finetune_center` | B só com o quadro anotado | 0,768 | **0,719** | 0,674 | sequência não ajuda no B |
-| E05 | 04/12 | `B_finetune_aug_center` | E04 + augmentação | em andamento | | | |
+| E05 | 04/12 | `B_finetune_aug_center` | E04 + augmentação | 0,764 | 0,689 | 0,676 | não reduz o overfitting; empate no val |
 
 ---
 
@@ -128,7 +128,23 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
   (flip horizontal, brilho ±20, contraste 0,8–1,2), e o macro-F1 val sobe.
 - **Comando:** `python scripts/train_behavior.py --mode finetune --temporal center --augment --num-workers 4`
 - **Comparar com:** E04 (mesma semente, 42).
-- **Resultado:** em andamento.
+- **Resultado:**
+
+  | B, frame único | acurácia | macro-F1 | macro-F1 val | F1 bebendo | F1 ruminação | F1 deitado | melhor época | tempo |
+  |---|---|---|---|---|---|---|---|---|
+  | sem augmentação (E04) | **0,768** | **0,719** | 0,674 | **0,672** | 0,743 | **0,435** | 11 | 17 min |
+  | com augmentação | 0,764 | 0,689 | **0,676** | 0,596 | **0,772** | 0,384 | 1 | 8 min |
+
+  O melhor val veio já na época 1, e o early stopping parou na 7. O F1 de treino chegou a 0,97 na
+  época 7, quase o mesmo ritmo do E04 (0,98).
+
+- **Conclusão:** essa augmentação **não resolve o overfitting**. No val as duas versões empatam
+  (0,676 x 0,674); no test a augmentação perde 3 pp de macro-F1, com troca entre classes: ganha em
+  ruminação (recall 0,65 → 0,72) e perde em deitado e bebendo. Com uma semente e o val oscilando
+  ~0,04 entre épocas, E04 e E05 são indistinguíveis.
+- **Leitura:** flip e brilho/contraste são fracos demais para 9 milhões de parâmetros. O pico na
+  época 1 também sugere que a taxa de aprendizado do backbone (1e-4) é alta: a rede decora o treino
+  antes de generalizar.
 
 ---
 
