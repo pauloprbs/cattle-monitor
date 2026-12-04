@@ -5,6 +5,7 @@ from __future__ import annotations
 import torch
 from torch import nn
 from torchvision.models import ResNet18_Weights, resnet18
+from torchvision.models.video import R2Plus1D_18_Weights, r2plus1d_18
 
 FEATURE_DIM = 512
 
@@ -54,3 +55,11 @@ class CNNLSTM(nn.Module):
         b, t = clips.shape[:2]
         feats = self.backbone(clips.flatten(0, 1)).view(b, t, -1)
         return self.head(feats.float())
+
+
+def build_video_classifier(num_classes: int, dropout: float, pretrained: bool = True) -> nn.Module:
+    """R(2+1)D-18 (Kinetics-400) com cabeça nova: (B, 3, T, H, W) -> (B, C).
+    Convoluções espaço-temporais captam movimento (ex.: mastigação) direto nos frames."""
+    net = r2plus1d_18(weights=R2Plus1D_18_Weights.KINETICS400_V1 if pretrained else None)
+    net.fc = nn.Sequential(nn.Dropout(dropout), nn.Linear(net.fc.in_features, num_classes))
+    return net

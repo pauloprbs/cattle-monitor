@@ -1,8 +1,10 @@
 """Prepara o CBVD-5: amostras de classe única, divisão por vídeo e tiras JPEG dos clipes.
 
     python scripts/prepare_cbvd5.py --config configs/cbvd5.yaml [--num-workers 6] [--only-split]
+    # janela longa (E08): 32 frames de 2 em 2 (2,5 s), recorte 112
+    python scripts/prepare_cbvd5.py --window 32 --stride 2 --crop 112
 
-Saídas em data.prep_dir: samples.csv, split_summary.txt, clips_w{window}_c{crop}/<sample_id>.jpg
+Saídas em data.prep_dir: samples.csv, split_summary.txt, clips_w{window}[_s{stride}]_c{crop}/<sample_id>.jpg
 É idempotente: tiras que já existem são puladas.
 """
 
@@ -37,8 +39,14 @@ def summarize(rows: list[dict]) -> str:
     return "\n".join(out)
 
 
-def _work(video_path: str, samples: list[dict], out_dir: str, window: int, crop: int) -> tuple[str, int]:
-    return video_path, extract_video_clips(Path(video_path), samples, Path(out_dir), window, crop)
+def clips_dirname(window: int, crop: int, stride: int = 1) -> str:
+    return f"clips_w{window}_c{crop}" if stride == 1 else f"clips_w{window}_s{stride}_c{crop}"
+
+
+def _work(video_path: str, samples: list[dict], out_dir: str, window: int, crop: int,
+          stride: int) -> tuple[str, int]:
+    return video_path, extract_video_clips(Path(video_path), samples, Path(out_dir), window, crop,
+                                           stride=stride)
 
 
 def main() -> None:
@@ -46,10 +54,13 @@ def main() -> None:
     ap.add_argument("--config", default="configs/cbvd5.yaml")
     ap.add_argument("--num-workers", type=int, default=None)
     ap.add_argument("--only-split", action="store_true", help="só gera samples.csv, sem extrair clipes")
+    ap.add_argument("--window", type=int, help="frames por clipe (padrão: clip.window do YAML)")
+    ap.add_argument("--stride", type=int, default=1, help="passo entre frames do clipe")
+    ap.add_argument("--crop", type=int, help="lado do recorte em pixels (padrão: clip.crop do YAML)")
     args = ap.parse_args()
     cfg = load_config(args.config)
     root, prep = cfg["data"]["root"], cfg["data"]["prep_dir"]
-    window, crop = cfg["clip"]["window"], cfg["clip"]["crop"]
+    window, crop = args.window or cfg["clip"]["window"], args.crop or cfg["clip"]["crop"]
 
     samples = load_samples([root / f for f in cfg["data"]["ann_files"]])
     sp = cfg["split"]
@@ -63,7 +74,7 @@ def main() -> None:
     if args.only_split:
         return
 
-    out_dir = prep / f"clips_w{window}_c{crop}"
+    out_dir = prep / clips_dirname(window, crop, args.stride)
     by_video = defaultdict(list)
     for r in rows:
         by_video[r["video_id"]].append(r)
@@ -71,7 +82,7 @@ def main() -> None:
     workers = args.num_workers or cfg["train"]["num_workers"]
     total, failed = 0, []
     with ProcessPoolExecutor(max_workers=workers) as ex:
-        futs = [ex.submit(_work, str(videos_dir / f"{vid}.mp4"), rs, str(out_dir), window, crop)
+        futs = [ex.submit(_work, str(videos_dir / f"{vid}.mp4"), rs, str(out_dir), window, crop, args.stride)
                 for vid, rs in sorted(by_video.items())]
         for i, fut in enumerate(as_completed(futs), 1):
             try:

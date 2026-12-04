@@ -12,6 +12,9 @@ from .clips import load_strip
 
 IMAGENET_MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1)
 IMAGENET_STD = torch.tensor([0.229, 0.224, 0.225]).view(1, 3, 1, 1)
+# Normalização usada no pré-treino Kinetics-400 dos modelos de vídeo do torchvision.
+KINETICS_MEAN = torch.tensor([0.43216, 0.394666, 0.37645]).view(3, 1, 1, 1)
+KINETICS_STD = torch.tensor([0.22803, 0.22145, 0.216989]).view(3, 1, 1, 1)
 
 
 def to_tensor(frames: np.ndarray) -> torch.Tensor:
@@ -50,6 +53,27 @@ class StripDataset(Dataset):
             # torch.initial_seed() muda por worker e por época -> augmentação não se repete.
             frames = augment(frames, np.random.default_rng([torch.initial_seed() % 2**32, i]))
         return to_tensor(np.ascontiguousarray(frames)), r["label"]
+
+
+class VideoClipDataset(Dataset):
+    """Tiras JPEG -> (3, T, H, W) normalizado (Kinetics), para modelos de vídeo 3D.
+    `labels` vem pronto (ex.: binário ruminando/deitado); -1 = sem rótulo (só inferência)."""
+
+    def __init__(self, rows: list[dict], labels: list[int], clips_dir: Path, window: int,
+                 train_aug: bool = False) -> None:
+        assert len(rows) == len(labels)
+        self.rows, self.labels, self.clips_dir, self.window = rows, list(labels), Path(clips_dir), window
+        self.train_aug = train_aug
+
+    def __len__(self) -> int:
+        return len(self.rows)
+
+    def __getitem__(self, i: int) -> tuple[torch.Tensor, int]:
+        frames = load_strip(self.clips_dir / f"{self.rows[i]['sample_id']}.jpg", self.window)
+        if self.train_aug:
+            frames = augment(frames, np.random.default_rng([torch.initial_seed() % 2**32, i]))
+        x = torch.from_numpy(np.ascontiguousarray(frames)).permute(3, 0, 1, 2).float().div_(255)
+        return (x - KINETICS_MEAN) / KINETICS_STD, self.labels[i]
 
 
 class FeatureDataset(Dataset):

@@ -1,5 +1,6 @@
-"""Extração dos clipes: para cada caixa anotada, 16 frames em torno do quadro-chave,
-recortados num quadrado em volta da caixa e redimensionados para crop x crop.
+"""Extração dos clipes: para cada caixa anotada, `window` frames em torno do quadro-chave
+(de `stride` em `stride` frames), recortados num quadrado em volta da caixa e
+redimensionados para crop x crop.
 
 Cada clipe é salvo como UMA imagem JPEG "tira" (crop x crop*window), para ler o
 clipe inteiro com uma decodificação só no treino.
@@ -28,11 +29,13 @@ def square_crop_box(box_norm, width: int, height: int, margin: float = 0.1) -> t
     return left, top, left + s, top + s
 
 
-def window_frame_indices(sec: int, fps: float, window: int, n_frames: int) -> list[int]:
-    """`window` frames consecutivos centrados no quadro-chave (sec*fps), presos ao vídeo."""
+def window_frame_indices(sec: int, fps: float, window: int, n_frames: int, stride: int = 1) -> list[int]:
+    """`window` frames espaçados de `stride`, centrados no quadro-chave (sec*fps) e presos ao
+    vídeo. O frame de posição window // 2 é o quadro-chave (salvo nas bordas do vídeo)."""
     center = int(round(sec * fps))
-    start = min(max(center - window // 2, 0), max(n_frames - window, 0))
-    return [min(start + i, n_frames - 1) for i in range(window)]
+    span = (window - 1) * stride + 1
+    start = min(max(center - (window // 2) * stride, 0), max(n_frames - span, 0))
+    return [min(start + i * stride, n_frames - 1) for i in range(window)]
 
 
 def read_frames(video_path: Path, indices: set[int]) -> tuple[dict[int, np.ndarray], float, int]:
@@ -56,7 +59,7 @@ def read_frames(video_path: Path, indices: set[int]) -> tuple[dict[int, np.ndarr
 
 
 def extract_video_clips(video_path: Path, samples: list[dict], out_dir: Path, window: int, crop: int,
-                        jpeg_quality: int = 90) -> int:
+                        jpeg_quality: int = 90, stride: int = 1) -> int:
     """Extrai as tiras de todas as amostras de um vídeo. Pula as que já existem.
     `samples`: dicts com sample_id, sec, x1..y2. Retorna quantas foram escritas."""
     todo = [s for s in samples if not (out_dir / f"{s['sample_id']}.jpg").exists()]
@@ -65,7 +68,7 @@ def extract_video_clips(video_path: Path, samples: list[dict], out_dir: Path, wi
     cap = cv2.VideoCapture(str(video_path))
     fps, n = cap.get(cv2.CAP_PROP_FPS), int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     cap.release()
-    plans = {s["sample_id"]: window_frame_indices(s["sec"], fps, window, n) for s in todo}
+    plans = {s["sample_id"]: window_frame_indices(s["sec"], fps, window, n, stride) for s in todo}
     frames, _, _ = read_frames(video_path, {i for idx in plans.values() for i in idx})
     if not frames:
         raise OSError(f"nenhum frame lido de {video_path}")

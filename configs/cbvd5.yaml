@@ -36,6 +36,19 @@ finetune:                 # baseline B: layer4 da ResNet18 + LSTM
   lr_backbone: 1.0e-4
   augment: false          # false = comparação justa com A (que não tem augmentação)
 
+chew:                     # E08: etapa 2, especialista ruminando x deitado (modelo de vídeo 3D)
+  classes: [deitado, ruminacao]   # índice 1 = mastigando
+  window: 32              # frames por clipe...
+  stride: 2               # ...de 2 em 2 -> 63 frames = 2,5 s (a vaca mastiga ~1x por segundo)
+  crop: 112               # resolução do pré-treino Kinetics; a vaca deitada tem ~150 px no vídeo
+  batch_size: 8           # ~4,5 GB na RTX 2000 Ada com bf16; batch 16 transborda os 8 GB
+  epochs: 12
+  patience: 4
+  lr_backbone: 1.0e-4
+  lr_head: 1.0e-3
+  dropout: 0.5
+  augment: true           # flip + brilho/contraste, igual em todos os frames
+
 train:
   weight_decay: 1.0e-4
   patience: 6             # early stopping por macro-F1 no val

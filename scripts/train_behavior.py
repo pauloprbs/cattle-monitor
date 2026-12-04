@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import random
 import sys
 import time
 from collections import Counter
@@ -34,42 +33,8 @@ from cattle_monitor.behavior.cbvd5 import CLASSES, read_samples_csv  # noqa: E40
 from cattle_monitor.behavior.config import load_config  # noqa: E402
 from cattle_monitor.behavior.data import FeatureDataset, StripDataset  # noqa: E402
 from cattle_monitor.behavior.model import FEATURE_DIM, CNNLSTM, LSTMHead  # noqa: E402
+from cattle_monitor.behavior.training import class_weights, plain, run_epoch, seed_all  # noqa: E402
 from cattle_monitor.log import setup_logging  # noqa: E402
-
-
-def seed_all(seed: int) -> None:
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-
-
-def class_weights(labels, n: int, mode: str) -> torch.Tensor | None:
-    if mode == "none":
-        return None
-    counts = np.bincount(np.asarray(labels), minlength=n).astype(np.float64)
-    w = 1.0 / np.sqrt(np.maximum(counts, 1))
-    return torch.tensor(w / w.mean(), dtype=torch.float32)
-
-
-def run_epoch(model, dl, device, use_bf16, loss_fn=None, opt=None):
-    train = opt is not None
-    model.train(train)
-    preds, trues, total_loss = [], [], 0.0
-    with torch.set_grad_enabled(train):
-        for x, y in dl:
-            x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
-            with torch.autocast(device.type, dtype=torch.bfloat16, enabled=use_bf16):
-                logits = model(x)
-            loss = loss_fn(logits.float(), y)
-            if train:
-                opt.zero_grad(set_to_none=True)
-                loss.backward()
-                opt.step()
-            total_loss += loss.item() * len(y)
-            preds.append(logits.argmax(1).cpu())
-            trues.append(y.cpu())
-    y_true, y_pred = torch.cat(trues).numpy(), torch.cat(preds).numpy()
-    return total_loss / len(y_true), y_true, y_pred
 
 
 def main() -> None:
@@ -165,7 +130,7 @@ def main() -> None:
                               "n": {s: len(d) for s, d in sets.items()},
                               "train_dist": dict(Counter(CLASSES[i] for i in train_labels))})
     (out_dir / "config.yaml").write_text(
-        yaml.safe_dump(_plain({**cfg, "run": run, "mode": args.mode, "temporal": args.temporal}),
+        yaml.safe_dump(plain({**cfg, "run": run, "mode": args.mode, "temporal": args.temporal}),
                        allow_unicode=True), encoding="utf-8")
 
     best_f1, best_epoch, history = -1.0, -1, []
@@ -200,15 +165,6 @@ def main() -> None:
     M.save(test_m, out_dir)
     log.info("teste", extra={"accuracy": test_m["accuracy"], "macro_f1": test_m["macro_f1"]})
     print(f"\n[{run}] test (melhor época {best_epoch})\n" + M.markdown_table(test_m))
-
-
-def _plain(obj):
-    """Path -> str para salvar o config em YAML."""
-    if isinstance(obj, dict):
-        return {k: _plain(v) for k, v in obj.items()}
-    if isinstance(obj, list):
-        return [_plain(v) for v in obj]
-    return str(obj) if isinstance(obj, Path) else obj
 
 
 if __name__ == "__main__":

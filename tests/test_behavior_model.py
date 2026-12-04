@@ -4,8 +4,8 @@ import pytest
 torch = pytest.importorskip("torch")
 
 from cattle_monitor.behavior import metrics as M  # noqa: E402
-from cattle_monitor.behavior.data import FeatureDataset, StripDataset, augment, to_tensor  # noqa: E402
-from cattle_monitor.behavior.model import CNNLSTM, LSTMHead  # noqa: E402
+from cattle_monitor.behavior.data import FeatureDataset, StripDataset, VideoClipDataset, augment, to_tensor  # noqa: E402
+from cattle_monitor.behavior.model import CNNLSTM, LSTMHead, build_video_classifier  # noqa: E402
 
 
 def test_head_shapes():
@@ -59,3 +59,17 @@ def test_strip_dataset_center(tmp_path, center_only, expect_t):
     assert x.shape == (expect_t, 3, crop, crop) and y == 3
     if center_only:  # quadro window // 2 = 2 -> valor 120
         assert torch.allclose(x, to_tensor(np.full((1, crop, crop, 3), 120, np.uint8)))
+
+
+def test_video_clip_dataset_and_model(tmp_path):
+    cv2 = pytest.importorskip("cv2")
+    window, crop = 8, 16
+    strip = np.concatenate([np.full((crop, crop, 3), 30 * k, np.uint8) for k in range(window)], axis=1)
+    cv2.imwrite(str(tmp_path / "5.png"), strip)
+    (tmp_path / "5.png").rename(tmp_path / "5.jpg")
+    ds = VideoClipDataset([{"sample_id": 5}], [1], tmp_path, window)
+    x, y = ds[0]
+    assert x.shape == (3, window, crop, crop) and y == 1
+    assert torch.all(x[:, 1:].mean(dim=(0, 2, 3)) > x[:, :-1].mean(dim=(0, 2, 3)))  # ordem temporal
+    m = build_video_classifier(2, 0.5, pretrained=False).eval()
+    assert m(x.unsqueeze(0).repeat(2, 1, 1, 1, 1)).shape == (2, 2)
