@@ -14,6 +14,87 @@ Detalhes de cada run ficam em `results/<run>/` (`metrics.json`, `confusion_matri
 
 ---
 
+## Dataset e divisão dos dados
+
+### CBVD-5
+
+- **Origem:** Li et al. (2024), disponível no Kaggle; 107 vacas segundo a revisão (docs/tcc.md).
+  Nos vídeos: vacas holandesas em free-stall, câmeras fixas, muita oclusão por grades e outras vacas. Baixado com `scripts/download_datasets.py cbvd5` para `data/cbvd-5/`.
+- **Vídeos:** 1920x1080, 25 fps, 10 s cada. 887 arquivos mp4 (687 em `videos/videos/` e 200 em
+  `videos_add/`), dos quais **537 têm anotação**. Os outros 350 não são usados.
+- **Formato da anotação (AVA):** uma linha por rótulo: `video_id, segundo, x1, y1, x2, y2,
+  action_id, person_id`, com a caixa normalizada entre 0 e 1. Só os segundos 2 a 7 de cada vídeo
+  são anotados, uma caixa por vaca visível por segundo.
+- **Rótulos:** 5 ações, em dois grupos. Postura: `stand` (1), `lying down` (2). Atividade:
+  `foraging` (3), `drinking water` (4), `rumination` (5). Uma caixa costuma ter uma postura e,
+  opcionalmente, uma atividade (é multirrótulo).
+- **Sem identidade:** `person_id` é sempre 1. Não dá para saber qual vaca é qual, nem entre
+  vídeos nem dentro do mesmo vídeo.
+
+Combinações de rótulos por caixa (train + val oficiais):
+
+| combinação | caixas | vira a classe |
+|---|---|---|
+| stand | 8.272 | `em_pe` |
+| stand + foraging | 5.676 | `alimentacao` |
+| lying + rumination | 4.955 | `ruminacao` |
+| lying | 4.505 | `deitado` |
+| stand + rumination | 1.124 | `ruminacao` |
+| stand + drinking | 738 | `bebendo` |
+| outras (lying + foraging, stand + lying, só atividade) | 54 | descartadas ou pela atividade |
+
+**82% da ruminação acontece com a vaca deitada.** Por isso `ruminacao` e `deitado` são, na
+maioria dos casos, a mesma imagem (vaca deitada), e a diferença é a mastigação.
+
+### Mapeamento para 5 classes (decisão de 02/12)
+
+Uma classe por caixa, com prioridade da atividade sobre a postura: `foraging` → `alimentacao`,
+`drinking` → `bebendo`, `rumination` → `ruminacao`. Sem atividade, fica a postura: `lying` →
+`deitado`, `stand` → `em_pe`. Caixas com `stand` e `lying` ao mesmo tempo (13) são descartadas.
+Código: `src/cattle_monitor/behavior/cbvd5.py` (`map_label`).
+
+### Problemas da divisão oficial e como foram tratados
+
+A divisão oficial (`ava_train`, `ava_val`, `ava_test`) **não pode ser usada**, por três motivos
+verificados nos arquivos:
+
+1. **Não existe test independente.** O `ava_test_v2.1.csv` é cópia exata do `ava_val_v2.1.csv`:
+   os mesmos 50 vídeos (IDs 341 a 394) e as mesmas 3.761 linhas. Avaliar no test oficial seria
+   avaliar no conjunto usado para escolher o modelo.
+2. **Vazamento entre train e val.** Os vídeos 341, 344, 345, 393 e 394 têm anotações no train e
+   no val. O modelo veria no treino as mesmas cenas em que é avaliado.
+3. **Amostras do mesmo vídeo são quase idênticas.** As caixas de um vídeo nos segundos 2 a 7 são
+   as mesmas vacas, na mesma cena, a 1 s de distância. Dividir por amostra (e não por vídeo)
+   colocaria quase-duplicatas em train e test.
+
+**Solução adotada (02/12):** juntar train e val oficiais (descartando o test) e redividir **por
+vídeo**, em **blocos de 10 IDs de vídeo contíguos**, sorteados para train/val/test na proporção
+70/15/15 (semente 42). Blocos contíguos são uma precaução extra: vídeos com IDs vizinhos
+provavelmente vêm da mesma gravação, com as mesmas vacas e o mesmo enquadramento, e assim ficam
+juntos no mesmo split. Verificado: nenhum vídeo aparece em mais de um split.
+Código: `split_by_video_blocks` em `cbvd5.py`; resumo em `data/cbvd-5-prep/split_summary.txt`.
+
+| split | vídeos | amostras | alimentacao | bebendo | ruminacao | deitado | em_pe |
+|---|---|---|---|---|---|---|---|
+| train | 377 | 17.566 | 3.673 | 521 | 4.160 | 3.348 | 5.864 |
+| val | 80 | 4.332 | 1.095 | 90 | 724 | 851 | 1.572 |
+| test | 80 | 3.413 | 943 | 133 | 1.195 | 306 | 836 |
+
+### Limitações que continuam (relatar no TCC)
+
+- **As mesmas vacas aparecem em train e test.** Sem identidade no dataset, não há como dividir
+  por animal. O test mede generalização para **clipes novos** do mesmo rebanho e da mesma
+  instalação, não para outros animais ou fazendas.
+- **A proporção de classes varia entre os splits.** `deitado` é 19% do train, 20% do val e só 9%
+  do test; `ruminacao` é 24%, 17% e 35%. É efeito da divisão por blocos (cada bloco é uma cena) e
+  ajuda a explicar diferenças entre val e test. Por isso a métrica principal é o macro-F1, e as
+  comparações usam 3 sementes.
+- **Números de outros trabalhos no CBVD-5 não são diretamente comparáveis** se usaram a divisão
+  oficial (com o vazamento acima) ou outra formulação da tarefa (por exemplo, detecção
+  multirrótulo avaliada por mAP). Conferir em cada artigo antes de comparar.
+
+---
+
 ## Quadro-resumo
 
 Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre sementes.
@@ -32,21 +113,7 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
 
 ## Configuração comum (fixa até segunda ordem)
 
-- **Dataset:** CBVD-5 (Kaggle), formato AVA, 1920x1080 a 25 fps, clipes de 10 s, anotação nos
-  segundos 2 a 7. Uma caixa por vaca e por segundo, com rótulo de postura e de atividade.
-- **Classes (decisão de 02/12):** 5 classes, uma por caixa. Atividade tem prioridade sobre
-  postura: `alimentacao`, `bebendo`, `ruminacao`. Sem atividade, fica a postura: `deitado`,
-  `em_pe`.
-- **Divisão (decisão de 02/12):** a divisão oficial é inutilizável. O `ava_test` é cópia do
-  `ava_val`, e 5 vídeos aparecem em train e val. Juntamos train e val oficiais e redividimos por
-  blocos de 10 IDs de vídeo contíguos (70/15/15, semente 42). Nenhum vídeo cai em mais de um split.
-
-  | split | vídeos | amostras | alimentacao | bebendo | ruminacao | deitado | em_pe |
-  |---|---|---|---|---|---|---|---|
-  | train | 377 | 17.566 | 3.673 | 521 | 4.160 | 3.348 | 5.864 |
-  | val | 80 | 4.332 | 1.095 | 90 | 724 | 851 | 1.572 |
-  | test | 80 | 3.413 | 943 | 133 | 1.195 | 306 | 836 |
-
+- **Dataset, classes e divisão:** ver a seção "Dataset e divisão dos dados" no início.
 - **Clipe:** 16 frames (0,64 s) centrados no quadro anotado, recorte quadrado da caixa (+10% de
   margem) redimensionado para 224x224. Salvos como tiras JPEG em `data/cbvd-5-prep/`.
 - **Modelo:** ResNet18 (ImageNet) por frame → LSTM (256, 1 camada, dropout 0,3) → 5 classes.
