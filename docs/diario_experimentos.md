@@ -26,6 +26,7 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
 | E04 | 04/12 | `B_finetune_center` | B só com o quadro anotado | 0,768 | **0,719** | 0,674 | sequência não ajuda no B |
 | E05 | 04/12 | `B_finetune_aug_center` | E04 + augmentação | 0,764 | 0,689 | 0,676 | não reduz o overfitting; empate no val |
 | E06 | 04/12 | `B_finetune_center_lrb1e-05` | E04 com taxa do backbone 1e-5 (era 1e-4) | 0,765 | 0,687 | 0,627 | pior no val; overfitting igual |
+| E07 | 04/12 | `B_finetune_center_s{1,2,3}` | E04 com 3 sementes | 0,748 ± 0,011 | 0,692 ± 0,011 | 0,670 | B supera A (+2,6 pp test, +5,6 pp val) |
 
 ---
 
@@ -170,14 +171,43 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
   de val/test (outras vacas, outros ângulos e iluminação), não a otimização. Ajustar
   hiperparâmetro do mesmo modelo rende pouco; o que falta medir é a variação entre sementes.
 
+### E07: B com frame único, 3 sementes (04/12)
+
+- **Objetivo:** barra de erro para o B, comparável à do A no E03 (mesmas sementes 1, 2 e 3).
+  Configuração do E04: frame único, sem augmentação, taxa do backbone 1e-4.
+- **Comando:** `python scripts/train_behavior.py --mode finetune --temporal center --seed {1,2,3} --num-workers 4`
+- **Resultado por semente:**
+
+  | semente | acurácia | macro-F1 | macro-F1 val | melhor época | tempo |
+  |---|---|---|---|---|---|
+  | 1 | 0,737 | 0,682 | 0,667 | 4 | 11 min |
+  | 2 | 0,747 | 0,703 | 0,658 | 2 | 9 min |
+  | 3 | 0,759 | 0,691 | 0,684 | 12 | 16 min |
+
+- **A x B, ambos com frame único, média ± dp de 3 sementes:**
+
+  | modelo | acurácia | macro-F1 | macro-F1 val | F1 alimentação | F1 bebendo | F1 ruminação | F1 deitado | F1 em pé |
+  |---|---|---|---|---|---|---|---|---|
+  | A: ResNet18 congelada | 0,720 ± 0,006 | 0,666 ± 0,004 | 0,614 ± 0,002 | **0,902** | 0,603 | 0,690 | 0,380 | 0,754 |
+  | B: layer4 ajustada | **0,748 ± 0,011** | **0,692 ± 0,011** | **0,670 ± 0,013** | 0,887 | 0,606 | **0,737** | **0,435** | **0,795** |
+
+- **Conclusão:** o ajuste fino ganha do backbone congelado de forma consistente: +2,6 pp de
+  macro-F1 no test e +5,6 pp no val, diferenças maiores que o desvio entre sementes. O ganho está
+  em ruminação, deitado e em pé; alimentação e bebendo empatam. O B varia mais entre sementes
+  (bebendo, com 133 exemplos no test, oscila ±0,06).
+- **Revisão de E04 a E06:** a semente 42 do E04 (0,719) foi uma semente favorável. E05 (0,689) e
+  E06 (0,687) caem dentro da faixa das 3 sementes (0,682 a 0,703), então suas diferenças no test
+  eram ruído. Só o val do E06 (0,627) fica abaixo da faixa (0,658 a 0,684): taxa 1e-5 é de fato pior.
+- **Número para o TCC (comportamento, CBVD-5):** B com frame único, macro-F1 0,692 ± 0,011,
+  acurácia 0,748 ± 0,011.
+
 ---
 
 ## Próximos experimentos (fila)
 
-1. 3 sementes da melhor configuração do B, para ter barras de erro como no E03.
-2. Janelas maiores (N = 20 e 30, Fase 3 do TCC). Exige reextrair os clipes com
+1. Janelas maiores (N = 20 e 30, Fase 3 do TCC). Exige reextrair os clipes com
    `clip.window` alterado em `configs/cbvd5.yaml`.
-3. Features que capturem movimento (diferença entre frames, fluxo óptico) se as janelas maiores
+2. Features que capturem movimento (diferença entre frames, fluxo óptico) se as janelas maiores
    também não ajudarem ruminação contra deitado.
 
 ---

@@ -15,8 +15,9 @@ comportamento**, com câmeras fixas inclinadas (~45° de pitch). Não há associ
 | Tracking (8-Calves) | não iniciado |
 | Detecção e identificação dorsal (BECA) | não iniciado |
 
-Melhor resultado até agora em comportamento (test do CBVD-5, 5 classes): **macro-F1 0,719,
-acurácia 0,768**. Modelo: ResNet18 com a layer4 ajustada, usando só o quadro anotado. Histórico
+Melhor resultado até agora em comportamento (test do CBVD-5, 5 classes, 3 sementes):
+**macro-F1 0,692 ± 0,011, acurácia 0,748 ± 0,011**. Modelo: ResNet18 com a layer4 ajustada,
+usando só o quadro anotado. Com a ResNet18 congelada: macro-F1 0,666 ± 0,004. Histórico
 completo em [`docs/diario_experimentos.md`](docs/diario_experimentos.md).
 
 ## Estrutura
