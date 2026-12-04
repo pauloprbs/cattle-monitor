@@ -73,3 +73,14 @@ def test_video_clip_dataset_and_model(tmp_path):
     assert torch.all(x[:, 1:].mean(dim=(0, 2, 3)) > x[:, :-1].mean(dim=(0, 2, 3)))  # ordem temporal
     m = build_video_classifier(2, 0.5, pretrained=False).eval()
     assert m(x.unsqueeze(0).repeat(2, 1, 1, 1, 1)).shape == (2, 2)
+
+
+def test_two_stage_combine():
+    from cattle_monitor.behavior.cbvd5 import CLASSES
+    from cattle_monitor.behavior.two_stage import combine, oracle
+    a, b, r, d, e = (CLASSES.index(c) for c in ["alimentacao", "bebendo", "ruminacao", "deitado", "em_pe"])
+    s1 = np.array([a, r, d, d, e])
+    p = np.array([0.9, 0.2, 0.7, 0.4, 0.9])
+    assert combine(s1, p).tolist() == [a, d, r, d, e]  # só ruminacao/deitado mudam
+    y = np.array([a, r, r, e, d])
+    assert oracle(s1, y).tolist() == [a, r, r, d, e]  # erro com em_pe não é corrigível

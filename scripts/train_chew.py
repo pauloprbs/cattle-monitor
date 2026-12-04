@@ -82,6 +82,8 @@ def main() -> None:
     sets["test_all"] = VideoClipDataset(test_all, [-1] * len(test_all), clips_dir, window)
 
     device = torch.device(args.device)
+    # Sem isto as convoluções 3D usam um algoritmo lento (época de >1 h em vez de ~10 min).
+    torch.backends.cudnn.benchmark = True
     use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
     nw, bs = tcfg["num_workers"], ccfg["batch_size"]
     dls = {s: DataLoader(ds, batch_size=bs, shuffle=(s == "train"), num_workers=nw,
