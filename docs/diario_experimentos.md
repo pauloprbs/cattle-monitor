@@ -1,0 +1,155 @@
+# Diário de experimentos
+
+Registro cronológico de tudo que foi testado: hipótese, comando, resultado e conclusão.
+Serve de fonte para o capítulo de resultados do TCC.
+
+**Como registrar:** cada experimento vira uma entrada `E<nn>` no fim do arquivo, a partir do
+modelo no final deste documento. A entrada também vai para o quadro-resumo. Use números do test
+só para relatar; decisões (melhor época, escolha de variante) usam o val. Experimento que deu
+errado ou não mostrou diferença também entra.
+
+Detalhes de cada run ficam em `results/<run>/` (`metrics.json`, `confusion_matrix.csv`,
+`history.csv`, `config.yaml`, `train.jsonl`). Tabelas consolidadas em `results/comparison.md` e
+`results/ablation_temporal.md`.
+
+---
+
+## Quadro-resumo
+
+Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre sementes.
+
+| ID | data | run | o que muda | acurácia | macro-F1 | macro-F1 val | conclusão |
+|---|---|---|---|---|---|---|---|
+| E01 | 02/12 | `A_frozen` | baseline A: ResNet18 congelada + LSTM, 16 frames | 0,688 | 0,651 | 0,601 | referência |
+| E02 | 02/12 | `B_finetune` | baseline B: layer4 descongelada | 0,774 | 0,704 | 0,676 | +5 pp sobre A; overfitting forte |
+| E03 | 02/12 | `A_frozen_{lstm,center,mean}_s{1,2,3}` | A: 16 frames x frame único x média | 0,708 / **0,720** / 0,704 | 0,641 / **0,666** / 0,646 | ~0,61 nas três | sequência não ajuda no A |
+| E04 | 04/12 | `B_finetune_center` | B só com o quadro anotado | 0,768 | **0,719** | 0,674 | sequência não ajuda no B |
+| E05 | 04/12 | `B_finetune_aug_center` | E04 + augmentação | em andamento | | | |
+
+---
+
+## Configuração comum (fixa até segunda ordem)
+
+- **Dataset:** CBVD-5 (Kaggle), formato AVA, 1920x1080 a 25 fps, clipes de 10 s, anotação nos
+  segundos 2 a 7. Uma caixa por vaca e por segundo, com rótulo de postura e de atividade.
+- **Classes (decisão de 02/12):** 5 classes, uma por caixa. Atividade tem prioridade sobre
+  postura: `alimentacao`, `bebendo`, `ruminacao`. Sem atividade, fica a postura: `deitado`,
+  `em_pe`.
+- **Divisão (decisão de 02/12):** a divisão oficial é inutilizável. O `ava_test` é cópia do
+  `ava_val`, e 5 vídeos aparecem em train e val. Juntamos train e val oficiais e redividimos por
+  blocos de 10 IDs de vídeo contíguos (70/15/15, semente 42). Nenhum vídeo cai em mais de um split.
+
+  | split | vídeos | amostras | alimentacao | bebendo | ruminacao | deitado | em_pe |
+  |---|---|---|---|---|---|---|---|
+  | train | 377 | 17.566 | 3.673 | 521 | 4.160 | 3.348 | 5.864 |
+  | val | 80 | 4.332 | 1.095 | 90 | 724 | 851 | 1.572 |
+  | test | 80 | 3.413 | 943 | 133 | 1.195 | 306 | 836 |
+
+- **Clipe:** 16 frames (0,64 s) centrados no quadro anotado, recorte quadrado da caixa (+10% de
+  margem) redimensionado para 224x224. Salvos como tiras JPEG em `data/cbvd-5-prep/`.
+- **Modelo:** ResNet18 (ImageNet) por frame → LSTM (256, 1 camada, dropout 0,3) → 5 classes.
+- **Treino:** AdamW (weight decay 1e-4), perda com peso 1/√(frequência da classe), bf16, early
+  stopping por macro-F1 no val (paciência 6). Checkpoint escolhido pelo melhor macro-F1 no val.
+- **Métrica principal:** macro-F1, porque as classes são desbalanceadas (`bebendo` tem 3% do treino).
+- **Hardware:** RTX 2000 Ada Laptop (8 GB), Windows, `--num-workers 4`. Com 8 workers o processo
+  morreu por falta de memória quando rodado em segundo plano.
+
+---
+
+## Entradas
+
+### E01: baseline A, ResNet18 congelada + LSTM (02/12)
+
+- **Hipótese:** features ImageNet congeladas mais uma LSTM sobre 16 frames já separam os 5
+  comportamentos razoavelmente. É a referência barata.
+- **Comando:** `python scripts/extract_features.py` (uma vez), depois
+  `python scripts/train_behavior.py --mode frozen`
+- **Resultado:** acurácia 0,688, macro-F1 0,651 (val 0,601). Melhor época 8, 12 s de treino,
+  790 mil parâmetros treináveis.
+- **Erros principais:** `ruminacao` com recall 0,46, a maioria confundida com `deitado`.
+  `deitado` com precisão 0,26.
+- **Conclusão:** serve de referência. O gargalo é ruminação contra deitado: as duas são vacas
+  deitadas, e a diferença é a mastigação.
+
+### E02: baseline B, fine-tune da layer4 (02/12)
+
+- **Hipótese:** ajustar o último bloco da ResNet18 aos bovinos melhora sobre o A.
+- **Comando:** `python scripts/train_behavior.py --mode finetune --num-workers 4`
+- **Resultado:** acurácia 0,774, macro-F1 0,704 (val 0,676). Melhor época 2 de 8 (early
+  stopping), 43 min, 9,2 milhões de parâmetros treináveis.
+- **Ganho sobre o A:** concentrado em ruminação (F1 0,594 → 0,777).
+- **Problema:** overfitting forte. O F1 de treino passa de 0,95 enquanto o val cai a partir da
+  época 2.
+- **Conclusão:** B é melhor, mas faltava saber se o ganho vem do ajuste da rede ou da sequência
+  (ver E03 e E04).
+
+### E03: ablação temporal no A, 3 sementes (02/12)
+
+- **Hipótese:** se a sequência importa, a LSTM sobre 16 frames supera o frame único e a média
+  dos frames (que descarta a ordem).
+- **Comando:** `python scripts/train_behavior.py --mode frozen --temporal {lstm,center,mean} --seed {1,2,3}`
+- **Resultado (média ± dp):**
+
+  | entrada | acurácia | macro-F1 | macro-F1 val |
+  |---|---|---|---|
+  | 16 frames em ordem (LSTM) | 0,708 ± 0,011 | 0,641 ± 0,013 | 0,616 |
+  | só o quadro anotado | **0,720 ± 0,006** | **0,666 ± 0,004** | 0,614 |
+  | média dos 16 frames | 0,704 ± 0,027 | 0,646 ± 0,022 | 0,609 |
+
+- **Conclusão:** com o backbone congelado, a sequência não acrescenta nada. No val as três
+  empatam; no test o frame único é um pouco melhor e mais estável. A confusão entre ruminação e
+  deitado é a mesma nas três. Explicação provável: as features ImageNet descrevem aparência, e
+  em 0,64 s os 16 frames são quase a mesma imagem para elas.
+
+### E04: B com frame único (04/12)
+
+- **Hipótese:** se o B usa a sequência, o B com frame único fica bem abaixo do E02.
+- **Comando:** `python scripts/train_behavior.py --mode finetune --temporal center --num-workers 4`
+- **Resultado:**
+
+  | B | acurácia | macro-F1 | macro-F1 val | F1 bebendo | F1 ruminação | F1 deitado | tempo |
+  |---|---|---|---|---|---|---|---|
+  | 16 frames (E02) | **0,774** | 0,704 | **0,676** | 0,620 | **0,777** | 0,412 | 43 min |
+  | só o quadro anotado | 0,768 | **0,719** | 0,674 | **0,672** | 0,743 | **0,435** | 17 min |
+
+  O frame único chegou ao melhor resultado na época 11. O macro-F1 val oscila entre 0,59 e 0,67
+  de uma época para outra.
+
+- **Conclusão:** também no B a sequência não traz ganho mensurável, e o frame único treina 2,5
+  vezes mais rápido. O ganho de B sobre A vem do ajuste da ResNet18 à aparência dos bovinos. A
+  vantagem da sequência em ruminação (+3 pp) está dentro da variação entre épocas, com uma
+  semente só.
+- **Consequência:** os próximos testes do B usam frame único, por ser mais barato. A pergunta
+  temporal volta com janelas maiores (N = 20 e 30) ou features de movimento.
+
+### E05: B com frame único + augmentação (04/12)
+
+- **Hipótese:** o overfitting do B (F1 de treino 0,99 contra val ~0,67) cai com augmentação
+  (flip horizontal, brilho ±20, contraste 0,8–1,2), e o macro-F1 val sobe.
+- **Comando:** `python scripts/train_behavior.py --mode finetune --temporal center --augment --num-workers 4`
+- **Comparar com:** E04 (mesma semente, 42).
+- **Resultado:** em andamento.
+
+---
+
+## Próximos experimentos (fila)
+
+1. 3 sementes da melhor configuração do B, para ter barras de erro como no E03.
+2. Janelas maiores (N = 20 e 30, Fase 3 do TCC). Exige reextrair os clipes com
+   `clip.window` alterado em `configs/cbvd5.yaml`.
+3. Features que capturem movimento (diferença entre frames, fluxo óptico) se as janelas maiores
+   também não ajudarem ruminação contra deitado.
+
+---
+
+## Modelo de entrada
+
+```markdown
+### E<nn>: <título curto> (<dd/mm>)
+
+- **Hipótese:** o que se espera e por quê.
+- **Comando:** `python scripts/...`
+- **Comparar com:** E<xx>.
+- **Resultado:** números (test e val) e o que mudou por classe.
+- **Conclusão:** o que se aprendeu e o que muda nos próximos passos.
+```
