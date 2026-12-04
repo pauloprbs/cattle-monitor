@@ -1,18 +1,18 @@
 # Comportamento no CBVD-5: baselines
 
-| métrica (test) | A_frozen | B_finetune |
-|---|---|---|
-| acurácia | 0.688 | 0.774 |
-| macro-F1 | 0.651 | 0.704 |
-| macro-F1 (val) | 0.601 | 0.676 |
-| F1 alimentacao | 0.900 | 0.892 |
-| F1 bebendo | 0.605 | 0.620 |
-| F1 ruminacao | 0.594 | 0.777 |
-| F1 deitado | 0.384 | 0.412 |
-| F1 em_pe | 0.773 | 0.818 |
-| melhor época | 8 | 2 |
-| tempo de treino (s) | 11.9 | 2580.0 |
-| parâmetros treináveis | 789,765 | 9,183,493 |
+| métrica (test) | A_frozen | B_finetune | B_finetune_center |
+|---|---|---|---|
+| acurácia | 0.688 | 0.774 | 0.768 |
+| macro-F1 | 0.651 | 0.704 | 0.719 |
+| macro-F1 (val) | 0.601 | 0.676 | 0.674 |
+| F1 alimentacao | 0.900 | 0.892 | 0.912 |
+| F1 bebendo | 0.605 | 0.620 | 0.672 |
+| F1 ruminacao | 0.594 | 0.777 | 0.743 |
+| F1 deitado | 0.384 | 0.412 | 0.435 |
+| F1 em_pe | 0.773 | 0.818 | 0.833 |
+| melhor época | 8 | 2 | 11 |
+| tempo de treino (s) | 11.9 | 2580.0 | 998.7 |
+| parâmetros treináveis | 789,765 | 9,183,493 | 9,183,493 |
 
 ## A_frozen
 
@@ -57,3 +57,25 @@ Matriz de confusão (linhas = real):
 | ruminacao | 3 | 2 | 884 | 272 | 34 |
 | deitado | 1 | 0 | 141 | 151 | 13 |
 | em_pe | 95 | 34 | 12 | 3 | 692 |
+
+## B_finetune_center
+
+| classe | precisão | recall | F1 | suporte |
+|---|---|---|---|---|
+| alimentacao | 0.914 | 0.910 | 0.912 | 943 |
+| bebendo | 0.708 | 0.639 | 0.672 | 133 |
+| ruminacao | 0.858 | 0.654 | 0.743 | 1195 |
+| deitado | 0.329 | 0.644 | 0.435 | 306 |
+| em_pe | 0.829 | 0.837 | 0.833 | 836 |
+
+Acurácia 0.768 · macro-F1 0.719
+
+Matriz de confusão (linhas = real):
+
+| real \ previsto | alimentacao | bebendo | ruminacao | deitado | em_pe |
+|---|---|---|---|---|---|
+| alimentacao | 858 | 1 | 19 | 1 | 64 |
+| bebendo | 1 | 85 | 0 | 0 | 47 |
+| ruminacao | 0 | 4 | 782 | 389 | 20 |
+| deitado | 0 | 0 | 96 | 197 | 13 |
+| em_pe | 80 | 30 | 14 | 12 | 700 |
