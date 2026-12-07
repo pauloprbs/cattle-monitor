@@ -342,6 +342,42 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
   0,764.** Ressalva: as trilhas vêm das caixas anotadas; no pipeline final virão do detector e do
   tracker, com erros de associação.
 
+### E10: a mastigação aparece nos clipes? Diagnóstico de movimento (07/12)
+
+- **Pergunta:** antes de treinar a etapa 2 com recorte maior, medir se existe sinal de movimento
+  que separe ruminação de deitado, e se ele cresce com a resolução.
+- **Método:** grade 4x4 sobre o recorte em tons de cinza; por célula, energia da diferença entre
+  frames, variação dessa energia e fração da potência espectral em 0,5–1,0, 1,0–1,6 e 1,6–2,5 Hz
+  (mastigação ~1 Hz); células também ordenadas por energia, porque a cabeça pode estar em
+  qualquer lugar. Regressão logística balanceada, treinada no train.
+- **Comando:** `python scripts/diag_motion.py` (32 frames, passo 2, 112 px) e
+  `python scripts/diag_motion.py --window 16 --stride 1 --crop 224`
+- **Resultado (AUC ruminação x deitado):**
+
+  | clipes | train | val | test | AUC só da energia (val / test) |
+  |---|---|---|---|---|
+  | 32 frames, 2,5 s, 112 px | 0,701 | 0,637 | 0,577 | 0,671 / 0,545 |
+  | 16 frames, 0,64 s, 224 px | 0,676 | 0,641 | 0,561 | 0,651 / 0,540 |
+
+  No test o macro-F1 (0,44 e 0,38) fica no nível de chutar a classe majoritária (0,44). Nos 32
+  vídeos de test com as duas classes, a ruminação tem mais movimento que deitado em só 19.
+  Iluminação parecida entre os splits (33% a 38% de vídeos noturnos em IR).
+- **Conclusão:** o movimento separa pouco (AUC ≤ 0,65 no val) e quase nada no test, **com 112 ou
+  224 px**. Resolução não é o gargalo; treinar a etapa 2 em 224 px tem pouca chance de ganho.
+  Reforça a explicação do E08: sinal de mastigação fraco nesse ângulo e distância, e variação
+  grande entre vídeos.
+
+### Intervalos de confiança por bootstrap sobre os vídeos do test (07/12)
+
+- **Método:** 2000 reamostragens de vídeos inteiros (80 no test), porque amostras do mesmo vídeo
+  são correlacionadas; diferenças pareadas (mesmas reamostragens). `python scripts/bootstrap_ci.py`
+- **Resultado:** o IC 95% do macro-F1 de um modelo tem ~±0,05 (ex.: 0,703, de 0,646 a 0,746).
+  Média na trilha (E09) − sem média (E07): +0,021 [0,001; 0,038], +0,008 [−0,004; 0,021] e
+  +0,018 [0,004; 0,032] nas sementes 1 a 3. Duas etapas (E08) − etapa 1: −0,001 [−0,016; 0,013].
+- **Conclusão:** com 80 vídeos, comparar números absolutos entre modelos é ruidoso (±5 pp);
+  só diferenças pareadas são informativas. O ganho do E09 é significativo em 2 de 3 sementes e
+  positivo nas 3; o E08 é empate.
+
 ---
 
 ## Próximos experimentos (fila)
