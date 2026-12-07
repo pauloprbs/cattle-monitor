@@ -108,6 +108,8 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
 | E05 | 04/12 | `B_finetune_aug_center` | E04 + augmentação | 0,764 | 0,689 | 0,676 | não reduz o overfitting; empate no val |
 | E06 | 04/12 | `B_finetune_center_lrb1e-05` | E04 com taxa do backbone 1e-5 (era 1e-4) | 0,765 | 0,687 | 0,627 | pior no val; overfitting igual |
 | E07 | 04/12 | `B_finetune_center_s{1,2,3}` | E04 com 3 sementes | 0,748 ± 0,011 | 0,692 ± 0,011 | 0,670 | B supera A (+2,6 pp test, +5,6 pp val) |
+| E08 | 07/12 | `B_finetune_center_s1` + `C_chew_s1` | duas etapas: R(2+1)D-18 decide ruminação x deitado | 0,742 | 0,680 | 0,690 | sem ganho (etapa 1 sozinha: 0,682); teto 0,830 |
+| E09 | 07/12 | `B_finetune_center_s{1,2,3}` + trilhas | E07 com média das probabilidades na trilha (IoU) | 0,764 | 0,708 ± 0,005 | 0,683 | +1,6 pp, ganho nas 3 sementes; limiar no val não ajuda |
 
 ---
 
@@ -268,14 +270,89 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
 - **Número para o TCC (comportamento, CBVD-5):** B com frame único, macro-F1 0,692 ± 0,011,
   acurácia 0,748 ± 0,011.
 
+### E08: duas etapas, especialista em mastigação (04/12 a 07/12)
+
+- **Diagnóstico que motivou:** 82% da ruminação no CBVD-5 acontece com a vaca deitada, e o
+  principal erro do B é ruminação ↔ deitado. Se essa confusão sumisse (teto), o macro-F1 iria de
+  0,682 para 0,830 (semente 1).
+- **Hipótese:** um modelo de vídeo 3D sobre uma janela mais longa capta a mastigação que o frame
+  único não vê. A etapa 1 (B frame único, E07) decide as 5 classes; quando ela diz ruminação ou
+  deitado, a etapa 2 decide entre as duas.
+- **Etapa 2:** R(2+1)D-18 (Kinetics-400) ajustada inteira, 32 frames com passo 2 (2,5 s), recorte
+  de 112 px, batch 8, só amostras de ruminação e deitado.
+- **Comando:** `python scripts/prepare_cbvd5.py --window 32 --stride 2 --crop 112` (uma vez),
+  `python scripts/train_chew.py --seed 1 --num-workers 4`, depois
+  `python scripts/eval_two_stage.py --seeds 1`
+- **Resultado da etapa 2 sozinha (ruminação x deitado, test):** macro-F1 0,612 (val 0,720),
+  F1 deitado 0,437, F1 ruminação 0,788. Melhor época 2; early stopping na 6, 52 min. O F1 de
+  treino chegou a 0,94 enquanto a perda de val subia de 0,58 para 1,31.
+- **Resultado do pipeline (test, semente 1):**
+
+  | variante | acurácia | macro-F1 | F1 ruminação | F1 deitado |
+  |---|---|---|---|---|
+  | etapa 1 sozinha | 0,737 | **0,682** | 0,719 | **0,420** |
+  | duas etapas | **0,742** | 0,680 | **0,733** | 0,400 |
+  | teto (etapa 2 perfeita) | 0,874 | 0,830 | 0,938 | 0,945 |
+
+- **Por que não funcionou (evidências):**
+  - *Rótulo intermitente.* Ligando as caixas do mesmo animal entre segundos por IoU > 0,5, 19%
+    das trilhas de vaca deitada (345 de 1.804) alternam entre ruminação e deitado em no máximo
+    6 s, com ~1,8 trocas por trilha (padrões como `RRDRRR`, `DRDRRR`). O rótulo muda mais rápido
+    que a janela de 2,5 s; parte pode ser a pausa real entre bolos, parte inconsistência de
+    anotação.
+  - *Sinal pequeno.* As caixas de vaca deitada têm ~150 px e o clipe é reduzido a 112 px; com a
+    câmera a ~45° a mandíbula ocupa poucos pixels e muitas vezes está encoberta.
+  - *Mesmo overfitting dos E04 a E07:* melhor época cedo e distância grande entre val e test
+    (0,72 x 0,61), sinal de que a variação entre vídeos domina.
+- **Conclusão:** resultado negativo. O modelo temporal 3D não separa ruminação de deitado melhor
+  que o frame único neste dataset. Sementes 2 e 3 não foram treinadas: com ganho zero na
+  semente 1, não compensam ~2 h de GPU.
+
+### E09: suavização na trilha e limiar da etapa 2 no val (07/12)
+
+- **Hipótese:** o comportamento persiste por vários segundos, então a média das probabilidades
+  do mesmo animal ao longo da trilha reduz erros isolados. É o papel do tracking no pipeline
+  final. Em paralelo: o limiar da etapa 2 (0,5) pode estar mal posicionado porque as classes são
+  desbalanceadas (1.195 ruminação x 306 deitado no test).
+- **Trilhas:** sem identidade no CBVD-5, as caixas do mesmo vídeo são encadeadas por IoU > 0,5
+  entre segundos consecutivos (`behavior/tracks.py`). No test: 735 trilhas, 4,6 s em média.
+- **Protocolo:** raio da média (sem, ±1 s, ±2 s, trilha inteira) e limiar (0,05 a 0,95) escolhidos
+  **só no val**; o test aparece para todas as opções por transparência (`results/tracks*.md`).
+- **Comando:** `python scripts/eval_tracks.py --seeds 1 2 3 --stage1-only` e
+  `python scripts/eval_tracks.py --seeds 1` (com a etapa 2)
+- **Resultado, etapa 1 (3 sementes, macro-F1 val / test):**
+
+  | raio | val | test |
+  |---|---|---|
+  | sem suavização (E07) | 0,669 | 0,692 ± 0,011 |
+  | ±1 s | 0,675 | 0,702 |
+  | ±2 s | 0,679 | 0,704 |
+  | trilha inteira (escolhido no val) | **0,683** | **0,708 ± 0,005** |
+
+  Ganho nas três sementes: 0,682 → 0,703, 0,703 → 0,711, 0,691 → 0,709. Acurácia 0,748 → 0,764.
+  Sobem todas as classes, mais ruminação (0,737 → 0,760) e deitado (0,435 → 0,466).
+- **Resultado com a etapa 2 (semente 1):** o limiar escolhido no val foi 0,45 sem suavização
+  (test 0,680 → 0,685) e 0,5 com suavização, ou seja, ajustar o limiar não muda nada. Com
+  suavização, as duas etapas ganham da etapa 1 no val (0,708 x 0,680), mas perdem no test
+  (0,692 x 0,703): a vantagem não se transfere.
+- **Conclusão:** a agregação temporal por trilha é a primeira melhoria consistente depois do
+  ajuste fino: +1,6 pp de macro-F1, em todas as sementes e no val e no test, sem treinar nada.
+  Reforça o uso do tracking no pipeline. A etapa 2 continua sem ganho. **Novo número para o TCC
+  (comportamento, CBVD-5): B frame único + média na trilha, macro-F1 0,708 ± 0,005, acurácia
+  0,764.** Ressalva: as trilhas vêm das caixas anotadas; no pipeline final virão do detector e do
+  tracker, com erros de associação.
+
 ---
 
 ## Próximos experimentos (fila)
 
-1. Janelas maiores (N = 20 e 30, Fase 3 do TCC). Exige reextrair os clipes com
-   `clip.window` alterado em `configs/cbvd5.yaml`.
-2. Features que capturem movimento (diferença entre frames, fluxo óptico) se as janelas maiores
-   também não ajudarem ruminação contra deitado.
+1. Evidências para o resultado negativo do E08: intervalo de confiança por bootstrap sobre os
+   vídeos do test, galeria de erros ruminação ↔ deitado classificados por causa.
+2. Diagnóstico de movimento: diferença entre frames na caixa + regressão logística, para medir
+   se a mastigação aparece no vídeo nessa resolução.
+3. Etapa 2 com recorte de 224 px (reextrair clipes), se o diagnóstico mostrar sinal.
+4. Janelas maiores na etapa 1 (N = 20 e 30, Fase 3 do TCC): baixa prioridade, porque E03, E04 e
+   E08 indicam que a sequência curta não ajuda.
 
 ---
 

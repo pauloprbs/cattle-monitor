@@ -1,0 +1,37 @@
+{
+  "accuracy": 0.6915389740173218,
+  "macro_f1": 0.6124706340262207,
+  "per_class": {
+    "deitado": {
+      "precision": 0.3481624758220503,
+      "recall": 0.5882352941176471,
+      "f1": 0.4374240583232078,
+      "support": 306
+    },
+    "ruminacao": {
+      "precision": 0.8719512195121951,
+      "recall": 0.7179916317991631,
+      "f1": 0.7875172097292336,
+      "support": 1195
+    }
+  },
+  "confusion_matrix": [
+    [
+      180,
+      126
+    ],
+    [
+      337,
+      858
+    ]
+  ],
+  "classes": [
+    "deitado",
+    "ruminacao"
+  ],
+  "run": "C_chew_s1",
+  "best_epoch": 2,
+  "val_macro_f1": 0.7197813037456494,
+  "train_time_s": 3135.7,
+  "trainable_params": 31301151
+}
