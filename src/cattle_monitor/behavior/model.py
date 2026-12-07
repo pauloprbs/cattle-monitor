@@ -1,20 +1,42 @@
-"""CNN (ResNet18) por frame + LSTM sobre a sequência -> classe de comportamento."""
+"""CNN por frame (ResNet18, ConvNeXt-Tiny ou EfficientNetV2-S) + LSTM sobre a sequência
+-> classe de comportamento."""
 
 from __future__ import annotations
 
 import torch
 from torch import nn
-from torchvision.models import ResNet18_Weights, resnet18
+from torchvision.models import (ConvNeXt_Tiny_Weights, EfficientNet_V2_S_Weights, ResNet18_Weights,
+                                convnext_tiny, efficientnet_v2_s, resnet18)
 from torchvision.models.video import R2Plus1D_18_Weights, r2plus1d_18
 
-FEATURE_DIM = 512
+FEATURE_DIM = 512  # ResNet18 (baseline A usa features pré-extraídas dela)
+
+# nome -> (dimensão da feature, blocos descongelados por padrão no fine-tune = último estágio)
+BACKBONES = {
+    "resnet18": (512, ["layer4"]),
+    "convnext_tiny": (768, ["features.6", "features.7"]),
+    "efficientnet_v2_s": (1280, ["features.6", "features.7"]),
+}
 
 
-def build_backbone(pretrained: bool = True) -> nn.Module:
-    """ResNet18 sem a camada fc: (N, 3, H, W) -> (N, 512)."""
-    net = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1 if pretrained else None)
-    net.fc = nn.Identity()
+def build_backbone(name: str = "resnet18", pretrained: bool = True) -> nn.Module:
+    """Backbone ImageNet sem a camada de classificação: (N, 3, H, W) -> (N, BACKBONES[name][0])."""
+    if name == "resnet18":
+        net = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1 if pretrained else None)
+        net.fc = nn.Identity()
+    elif name == "convnext_tiny":
+        net = convnext_tiny(weights=ConvNeXt_Tiny_Weights.IMAGENET1K_V1 if pretrained else None)
+        net.classifier[2] = nn.Identity()  # mantém LayerNorm + Flatten
+    elif name == "efficientnet_v2_s":
+        net = efficientnet_v2_s(weights=EfficientNet_V2_S_Weights.IMAGENET1K_V1 if pretrained else None)
+        net.classifier = nn.Identity()
+    else:
+        raise ValueError(f"backbone desconhecido: {name} (opções: {list(BACKBONES)})")
     return net
+
+
+def _under(name: str, prefixes: list[str]) -> bool:
+    return any(name == p or name.startswith(p + ".") for p in prefixes)
 
 
 class LSTMHead(nn.Module):
@@ -31,24 +53,28 @@ class LSTMHead(nn.Module):
 
 
 class CNNLSTM(nn.Module):
-    """Backbone por frame + cabeça LSTM. `trainable_layers` = nomes de blocos da
-    ResNet a descongelar (ex.: ["layer4"]); vazio = backbone congelado."""
+    """Backbone por frame + cabeça LSTM. `trainable_layers` = prefixos dos módulos do
+    backbone a descongelar (ex.: ["layer4"] na ResNet, ["features.6", "features.7"] na
+    ConvNeXt); vazio = backbone congelado."""
 
     def __init__(self, num_classes: int, hidden: int, num_layers: int, dropout: float,
-                 trainable_layers: list[str] | None = None, pretrained: bool = True) -> None:
+                 trainable_layers: list[str] | None = None, pretrained: bool = True,
+                 backbone: str = "resnet18") -> None:
         super().__init__()
-        self.backbone = build_backbone(pretrained)
-        self.head = LSTMHead(FEATURE_DIM, hidden, num_layers, num_classes, dropout)
+        self.backbone = build_backbone(backbone, pretrained)
+        self.head = LSTMHead(BACKBONES[backbone][0], hidden, num_layers, num_classes, dropout)
         self.trainable_layers = list(trainable_layers or [])
         for name, p in self.backbone.named_parameters():
-            p.requires_grad = name.split(".")[0] in self.trainable_layers
+            p.requires_grad = _under(name, self.trainable_layers)
 
     def train(self, mode: bool = True) -> "CNNLSTM":
         super().train(mode)
-        # Blocos congelados ficam em eval (BatchNorm não atualiza estatísticas).
-        for name, child in self.backbone.named_children():
-            if name not in self.trainable_layers:
-                child.eval()
+        # Módulos congelados ficam em eval (BatchNorm não atualiza estatísticas, stochastic
+        # depth e dropout desligados). Ancestrais de um bloco treinável não contam.
+        for name, m in self.backbone.named_modules():
+            if name and not _under(name, self.trainable_layers) and \
+                    not any(t.startswith(name + ".") for t in self.trainable_layers):
+                m.eval()
         return self
 
     def forward(self, clips: torch.Tensor) -> torch.Tensor:  # (B, T, 3, H, W) -> (B, C)

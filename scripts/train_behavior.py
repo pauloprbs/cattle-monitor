@@ -32,7 +32,7 @@ from cattle_monitor.behavior import metrics as M  # noqa: E402
 from cattle_monitor.behavior.cbvd5 import CLASSES, read_samples_csv  # noqa: E402
 from cattle_monitor.behavior.config import load_config  # noqa: E402
 from cattle_monitor.behavior.data import FeatureDataset, StripDataset  # noqa: E402
-from cattle_monitor.behavior.model import FEATURE_DIM, CNNLSTM, LSTMHead  # noqa: E402
+from cattle_monitor.behavior.model import BACKBONES, FEATURE_DIM, CNNLSTM, LSTMHead  # noqa: E402
 from cattle_monitor.behavior.training import class_weights, plain, run_epoch, seed_all  # noqa: E402
 from cattle_monitor.log import setup_logging  # noqa: E402
 
@@ -49,6 +49,9 @@ def main() -> None:
                     help="lstm = 16 frames em ordem; center = só o frame central "
                          "(quadro-chave); mean = média dos 16 frames, sem ordem (só frozen)")
     ap.add_argument("--lr-backbone", type=float, help="só finetune: sobrescreve finetune.lr_backbone")
+    ap.add_argument("--backbone", choices=list(BACKBONES), default="resnet18", help="só finetune")
+    ap.add_argument("--trainable", nargs="+", help="só finetune: blocos a descongelar "
+                    "(padrão: layer4 na ResNet18, último estágio nos outros)")
     ap.add_argument("--seed", type=int)
     ap.add_argument("--run-name")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
@@ -70,9 +73,17 @@ def main() -> None:
         if args.mode != "finetune":
             ap.error("--lr-backbone só existe no modo finetune")
         mcfg["lr_backbone"] = args.lr_backbone
+    if args.mode == "frozen" and (args.backbone != "resnet18" or args.trainable):
+        ap.error("--backbone/--trainable só existem no modo finetune")
+    if args.mode == "finetune":
+        if args.trainable:
+            mcfg["trainable_layers"] = args.trainable
+        elif args.backbone != "resnet18":
+            mcfg["trainable_layers"] = BACKBONES[args.backbone][1]
     if args.temporal == "mean" and args.mode != "frozen":
         ap.error("--temporal mean só existe no modo frozen")
     run = args.run_name or {"frozen": "A_frozen", "finetune": "B_finetune"}[args.mode] + (
+        f"_{args.backbone}" if args.backbone != "resnet18" else "") + (
         "_aug" if mcfg.get("augment") else "") + (
         f"_{args.temporal}" if args.temporal != "lstm" else "") + (
         f"_lrb{args.lr_backbone:g}" if args.lr_backbone is not None else "") + (
@@ -109,7 +120,7 @@ def main() -> None:
                 for s in ("train", "val", "test")}
         train_labels = [r["label"] for r in rows if r["split"] == "train"]
         model = CNNLSTM(len(CLASSES), mc["lstm_hidden"], mc["lstm_layers"], mc["dropout"],
-                        trainable_layers=mcfg["trainable_layers"])
+                        trainable_layers=mcfg["trainable_layers"], backbone=args.backbone)
         params = [
             {"params": model.head.parameters(), "lr": mcfg["lr_head"]},
             {"params": [p for p in model.backbone.parameters() if p.requires_grad], "lr": mcfg["lr_backbone"]},
@@ -130,7 +141,8 @@ def main() -> None:
                               "n": {s: len(d) for s, d in sets.items()},
                               "train_dist": dict(Counter(CLASSES[i] for i in train_labels))})
     (out_dir / "config.yaml").write_text(
-        yaml.safe_dump(plain({**cfg, "run": run, "mode": args.mode, "temporal": args.temporal}),
+        yaml.safe_dump(plain({**cfg, "run": run, "mode": args.mode, "temporal": args.temporal,
+                              "backbone": args.backbone}),
                        allow_unicode=True), encoding="utf-8")
 
     best_f1, best_epoch, history = -1.0, -1, []

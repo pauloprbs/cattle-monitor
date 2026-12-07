@@ -24,6 +24,18 @@ def test_cnnlstm_freezing(trainable, expect_layer4):
     assert out.shape == (2, 5)
 
 
+@pytest.mark.parametrize("backbone", ["convnext_tiny", "efficientnet_v2_s"])
+def test_cnnlstm_other_backbones_last_stage(backbone):
+    from cattle_monitor.behavior.model import BACKBONES
+
+    m = CNNLSTM(5, 32, 1, 0.0, trainable_layers=BACKBONES[backbone][1], pretrained=False, backbone=backbone)
+    assert all(p.requires_grad for p in m.backbone.features[7].parameters())
+    assert not any(p.requires_grad for p in m.backbone.features[0].parameters())
+    m.train()
+    assert m.backbone.features[7].training and not m.backbone.features[0].training
+    assert m(torch.randn(2, 1, 3, 64, 64)).shape == (2, 5)
+
+
 def test_to_tensor_and_augment():
     frames = np.full((16, 8, 8, 3), 128, np.uint8)
     frames[:, :, 0] = 0

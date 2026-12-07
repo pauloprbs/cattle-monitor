@@ -42,7 +42,8 @@ def stage1_probs(run_dir: Path, rows: list[dict], split: str, prep_dir: Path, de
     rcfg = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
     mc = rcfg["model"]
     model = CNNLSTM(len(CLASSES), mc["lstm_hidden"], mc["lstm_layers"], mc["dropout"],
-                    trainable_layers=rcfg["finetune"]["trainable_layers"], pretrained=False)
+                    trainable_layers=rcfg["finetune"]["trainable_layers"], pretrained=False,
+                    backbone=rcfg.get("backbone", "resnet18"))
     model.load_state_dict(torch.load(run_dir / "best.pt", map_location=device))
     model.to(device)
     window, crop = rcfg["clip"]["window"], rcfg["clip"]["crop"]
