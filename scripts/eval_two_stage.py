@@ -12,56 +12,19 @@ Saídas: results/two_stage.md e results/two_stage/<stage2>_s<N>/{metrics.json, c
 from __future__ import annotations
 
 import argparse
-import csv
 import sys
 from pathlib import Path
 
 import numpy as np
 import torch
-import yaml
-from torch.utils.data import DataLoader
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from cattle_monitor.behavior import metrics as M  # noqa: E402
 from cattle_monitor.behavior.cbvd5 import CLASSES, read_samples_csv  # noqa: E402
 from cattle_monitor.behavior.config import load_config  # noqa: E402
-from cattle_monitor.behavior.data import StripDataset  # noqa: E402
-from cattle_monitor.behavior.model import CNNLSTM  # noqa: E402
-from cattle_monitor.behavior.training import predict_proba  # noqa: E402
+from cattle_monitor.behavior.predictions import stage1_probs, stage2_probs  # noqa: E402
 from cattle_monitor.behavior.two_stage import combine, oracle  # noqa: E402
-
-
-def stage1_predictions(run_dir: Path, test_rows: list[dict], cfg: dict, device, batch_size: int) -> np.ndarray:
-    cache = run_dir / "predictions_test.csv"
-    if cache.is_file():
-        with cache.open(newline="") as fh:
-            pred = {int(r["sample_id"]): int(r["pred"]) for r in csv.DictReader(fh)}
-        return np.array([pred[int(r["sample_id"])] for r in test_rows])
-    rcfg = yaml.safe_load((run_dir / "config.yaml").read_text(encoding="utf-8"))
-    mc = rcfg["model"]
-    model = CNNLSTM(len(CLASSES), mc["lstm_hidden"], mc["lstm_layers"], mc["dropout"],
-                    trainable_layers=rcfg["finetune"]["trainable_layers"], pretrained=False)
-    model.load_state_dict(torch.load(run_dir / "best.pt", map_location=device))
-    model.to(device)
-    window, crop = rcfg["clip"]["window"], rcfg["clip"]["crop"]
-    ds = StripDataset(test_rows, cfg["data"]["prep_dir"] / f"clips_w{window}_c{crop}", window,
-                      center_only=rcfg.get("temporal") == "center")
-    use_bf16 = device.type == "cuda" and torch.cuda.is_bf16_supported()
-    probs = predict_proba(model, DataLoader(ds, batch_size=batch_size, num_workers=2), device, use_bf16)
-    pred = probs.argmax(1)
-    with cache.open("w", newline="") as fh:
-        w = csv.writer(fh)
-        w.writerow(["sample_id", "class", "pred"] + [f"p_{c}" for c in CLASSES])
-        for r, p, pr in zip(test_rows, pred, probs):
-            w.writerow([r["sample_id"], r["class"], int(p)] + [f"{x:.5f}" for x in pr])
-    return pred
-
-
-def stage2_probs(run_dir: Path, test_rows: list[dict]) -> np.ndarray:
-    with (run_dir / "predictions_test.csv").open(newline="") as fh:
-        p = {int(r["sample_id"]): float(r["p_ruminacao"]) for r in csv.DictReader(fh)}
-    return np.array([p[int(r["sample_id"])] for r in test_rows])
 
 
 def fmt(vals) -> str:
@@ -80,14 +43,14 @@ def main() -> None:
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args()
     cfg = load_config(args.config)
-    res, device = cfg["results_dir"], torch.device(args.device)
+    res, device, prep = cfg["results_dir"], torch.device(args.device), cfg["data"]["prep_dir"]
     test_rows = [r for r in read_samples_csv(cfg["data"]["prep_dir"] / "samples.csv") if r["split"] == "test"]
     y = np.array([r["label"] for r in test_rows])
 
     variants = {"etapa 1 sozinha": [], "duas etapas": [], "teto (etapa 2 perfeita)": []}
     for seed in args.seeds:
-        s1 = stage1_predictions(res / f"{args.stage1}_s{seed}", test_rows, cfg, device, args.batch_size)
-        final = combine(s1, stage2_probs(res / f"{args.stage2}_s{seed}", test_rows), args.threshold)
+        s1 = stage1_probs(res / f"{args.stage1}_s{seed}", test_rows, "test", prep, device, args.batch_size).argmax(1)
+        final = combine(s1, stage2_probs(res / f"{args.stage2}_s{seed}", test_rows, "test", prep, device), args.threshold)
         for name, pred in (("etapa 1 sozinha", s1), ("duas etapas", final), ("teto (etapa 2 perfeita)", oracle(s1, y))):
             variants[name].append(M.compute(y, pred, CLASSES))
         m = variants["duas etapas"][-1]
