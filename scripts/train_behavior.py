@@ -29,7 +29,7 @@ from torch.utils.data import DataLoader
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from cattle_monitor.behavior import metrics as M  # noqa: E402
-from cattle_monitor.behavior.cbvd5 import CLASSES, read_samples_csv  # noqa: E402
+from cattle_monitor.behavior.cbvd5 import CLASSES, apply_cv_split, read_samples_csv  # noqa: E402
 from cattle_monitor.behavior.config import load_config  # noqa: E402
 from cattle_monitor.behavior.data import FeatureDataset, StripDataset  # noqa: E402
 from cattle_monitor.behavior.model import BACKBONES, FEATURE_DIM, CNNLSTM, LSTMHead  # noqa: E402
@@ -53,6 +53,9 @@ def main() -> None:
     ap.add_argument("--trainable", nargs="+", help="só finetune: blocos a descongelar "
                     "(padrão: layer4 na ResNet18, último estágio nos outros)")
     ap.add_argument("--seed", type=int)
+    ap.add_argument("--cv-fold", type=int, help="só finetune: validação cruzada por blocos de vídeo, "
+                    "fold 0..k-1 vira o test (ignora a coluna split do samples.csv)")
+    ap.add_argument("--cv-k", type=int, default=5)
     ap.add_argument("--run-name")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args()
@@ -80,6 +83,8 @@ def main() -> None:
             mcfg["trainable_layers"] = args.trainable
         elif args.backbone != "resnet18":
             mcfg["trainable_layers"] = BACKBONES[args.backbone][1]
+    if args.cv_fold is not None and args.mode != "finetune":
+        ap.error("--cv-fold só existe no modo finetune")
     if args.temporal == "mean" and args.mode != "frozen":
         ap.error("--temporal mean só existe no modo frozen")
     run = args.run_name or {"frozen": "A_frozen", "finetune": "B_finetune"}[args.mode] + (
@@ -87,6 +92,7 @@ def main() -> None:
         "_aug" if mcfg.get("augment") else "") + (
         f"_{args.temporal}" if args.temporal != "lstm" else "") + (
         f"_lrb{args.lr_backbone:g}" if args.lr_backbone is not None else "") + (
+        f"_cv{args.cv_k}f{args.cv_fold}" if args.cv_fold is not None else "") + (
         f"_s{args.seed}" if args.seed is not None else "")
     out_dir = cfg["results_dir"] / run
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -113,6 +119,9 @@ def main() -> None:
         nw = 0  # tudo em memória
     else:
         rows = read_samples_csv(prep / "samples.csv")
+        if args.cv_fold is not None:
+            sc = cfg["split"]
+            rows = apply_cv_split(rows, sc["block_size"], args.cv_k, args.cv_fold, sc["fractions"][1], sc["seed"])
         clips_dir = prep / f"clips_w{window}_c{crop}"
         sets = {s: StripDataset([r for r in rows if r["split"] == s], clips_dir, window,
                                 train_aug=(s == "train" and mcfg.get("augment", False)),
@@ -142,7 +151,8 @@ def main() -> None:
                               "train_dist": dict(Counter(CLASSES[i] for i in train_labels))})
     (out_dir / "config.yaml").write_text(
         yaml.safe_dump(plain({**cfg, "run": run, "mode": args.mode, "temporal": args.temporal,
-                              "backbone": args.backbone}),
+                              "backbone": args.backbone,
+                              "cv": None if args.cv_fold is None else {"k": args.cv_k, "fold": args.cv_fold}}),
                        allow_unicode=True), encoding="utf-8")
 
     best_f1, best_epoch, history = -1.0, -1, []

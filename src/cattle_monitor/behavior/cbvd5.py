@@ -86,6 +86,38 @@ def split_by_video_blocks(video_ids: list[int], block_size: int, fractions: tupl
     return assignment
 
 
+def cv_split_by_video_blocks(video_ids: list[int], block_size: int, k: int, fold: int,
+                             val_fraction: float, seed: int) -> dict[int, str]:
+    """Validação cruzada por blocos contíguos de vídeos (mesma razão de split_by_video_blocks).
+
+    Os blocos são sorteados e distribuídos em k partições; a partição `fold` é o test. Dos
+    blocos restantes, `val_fraction` do total de blocos vai para o val (sorteio que depende
+    do fold) e o resto para o train. Cada vídeo aparece no test em exatamente um fold.
+    """
+    if not 0 <= fold < k:
+        raise ValueError(f"fold deve estar em [0, {k})")
+    ids = sorted(set(video_ids))
+    blocks = [ids[i:i + block_size] for i in range(0, len(ids), block_size)]
+    random.Random(seed).shuffle(blocks)
+    test = [b for i, b in enumerate(blocks) if i % k == fold]
+    rest = [b for i, b in enumerate(blocks) if i % k != fold]
+    random.Random(seed * 1000 + fold).shuffle(rest)
+    n_val = round(val_fraction * len(blocks))
+    assignment = {}
+    for split, group in (("test", test), ("val", rest[:n_val]), ("train", rest[n_val:])):
+        for block in group:
+            for vid in block:
+                assignment[vid] = split
+    return assignment
+
+
+def apply_cv_split(rows: list[dict], block_size: int, k: int, fold: int, val_fraction: float,
+                   seed: int) -> list[dict]:
+    """Cópia de rows (de read_samples_csv) com a coluna split trocada pela do fold."""
+    split_of = cv_split_by_video_blocks([r["video_id"] for r in rows], block_size, k, fold, val_fraction, seed)
+    return [{**r, "split": split_of[r["video_id"]]} for r in rows]
+
+
 def write_samples_csv(path: Path, samples: list[Sample], split_of: dict[int, str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="") as fh:
