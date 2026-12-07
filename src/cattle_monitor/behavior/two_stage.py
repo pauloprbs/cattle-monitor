@@ -19,6 +19,20 @@ def combine(stage1_pred, p_rum, threshold: float = 0.5) -> np.ndarray:
     return pred
 
 
+def tune_threshold(stage1_pred, p_rum, y_true, grid=None) -> tuple[float, float]:
+    """Limiar da etapa 2 que maximiza o macro-F1 final (5 classes). Usar só no val.
+    Retorna (limiar, macro-F1); em empate fica o limiar mais próximo de 0,5."""
+    from . import metrics as M
+
+    grid = np.round(np.arange(0.05, 0.951, 0.05), 2) if grid is None else np.asarray(grid)
+    best = (0.5, -1.0)
+    for t in sorted(grid, key=lambda t: abs(t - 0.5)):
+        f1 = M.compute(y_true, combine(stage1_pred, p_rum, t), CLASSES)["macro_f1"]
+        if f1 > best[1] + 1e-12:
+            best = (float(t), f1)
+    return best
+
+
 def oracle(stage1_pred, y_true) -> np.ndarray:
     """Teto: etapa 2 perfeita nas amostras encaminhadas que são de fato ruminacao ou deitado."""
     pred, y = np.asarray(stage1_pred).copy(), np.asarray(y_true)
