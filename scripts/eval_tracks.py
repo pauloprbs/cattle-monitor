@@ -124,7 +124,7 @@ def main() -> None:
     lines += ["", f"Ganho da suavização ({rname(best_r)}) na etapa 1, por semente (test): " + ", ".join(
         f"s{s} {f(per_seed[s][0]['test']['etapa 1']['macro_f1'])} → "
         f"{f(per_seed[s][best_r]['test']['etapa 1']['macro_f1'])}" for s in args.seeds) + "."]
-    out = cfg["results_dir"] / ("tracks_stage1.md" if args.stage1_only else "tracks.md")
+    out = cfg["results_dir"] / (f"tracks_stage1_{args.stage1}.md" if args.stage1_only else "tracks.md")
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 

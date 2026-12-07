@@ -424,6 +424,38 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
   empurra a decisão para as classes frequentes, o que pune a classe rara (bebendo) no macro-F1.
   Fica como ferramenta de diagnóstico: o desvio de prior do test é detectável sem rótulos.
 
+### E12: backbones mais fortes na etapa 1 (07/12)
+
+- **Hipótese:** o que funciona é a aparência no frame único (E04, E07); um backbone ImageNet
+  mais forte que a ResNet18 deve ajudar, inclusive a generalizar entre vídeos.
+- **Configuração:** a do E07 (frame único, sem augmentação, lr cabeça 1e-3 / backbone 1e-4,
+  batch 16), descongelando o último estágio: `features.6` e `features.7` nas duas redes.
+  ConvNeXt-Tiny (16,5 M parâmetros treináveis) e EfficientNetV2-S (ImageNet do torchvision).
+- **Comando:** `python scripts/train_behavior.py --mode finetune --temporal center --backbone {convnext_tiny,efficientnet_v2_s} --seed {1,2,3} --num-workers 4`,
+  depois `python scripts/eval_tracks.py --stage1 B_finetune_<backbone>_center --seeds 1 2 3 --stage1-only`
+  e `python scripts/bootstrap_ci.py --vs B_finetune_efficientnet_v2_s_center B_finetune_convnext_tiny_center`
+- **Resultado (3 sementes):**
+
+  | etapa 1 | macro-F1 val | macro-F1 test | + média na trilha (test) | melhor época | ~tempo |
+  |---|---|---|---|---|---|
+  | ResNet18 (E07, E09) | 0,670 | 0,692 ± 0,011 | 0,708 ± 0,005 | 2–12 | 12 min |
+  | ConvNeXt-Tiny | 0,653 | 0,705 ± 0,004 | 0,708 ± 0,005 | 1–3 | 12 min |
+  | **EfficientNetV2-S** | **0,696** | **0,718 ± 0,006** | **0,719 ± 0,007** | 1–7 | 15 min |
+
+  EfficientNetV2-S + trilha por classe (test): alimentação 0,890, bebendo 0,635, ruminação
+  0,787, deitado 0,451, em pé 0,833; acurácia 0,784.
+- **Bootstrap pareado (diferença no test, por semente):** EfficientNetV2-S − ResNet18:
+  +0,034 [0,000; 0,069], +0,008 [−0,029; 0,044], +0,032 [0,001; 0,062]. Com média na trilha nos
+  dois: +0,012, +0,004, +0,018, nenhum significativo. ConvNeXt − ResNet18: nenhum significativo.
+- **Conclusão:** a EfficientNetV2-S é a melhor etapa 1: ganha no val (+2,6 pp) e no test em todas
+  as sementes. A ConvNeXt melhora o test mas piora o val, então não conta como ganho. Com backbone
+  mais forte, a média na trilha quase não acrescenta (+0,002); parte dos erros que a trilha
+  corrigia o backbone melhor já não comete. O sobreajuste continua (melhor época cedo, F1 de
+  treino > 0,95), e ruminação ↔ deitado continua o gargalo (F1 deitado ~0,45).
+  **Novo número para o TCC: EfficientNetV2-S frame único + média na trilha, macro-F1
+  0,719 ± 0,007, acurácia 0,784.** Ressalva: a diferença para a ResNet18 + trilha (~1 pp) não é
+  significativa por semente com 80 vídeos de test.
+
 ---
 
 ## Próximos experimentos (fila)

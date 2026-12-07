@@ -47,6 +47,8 @@ def main() -> None:
     ap.add_argument("--stage2", default="C_chew")
     ap.add_argument("--seeds", type=int, nargs="+", default=[1, 2, 3])
     ap.add_argument("--n", type=int, default=2000)
+    ap.add_argument("--vs", nargs="+", default=[], metavar="RUN",
+                    help="outras etapas 1 a comparar com --stage1, com e sem média na trilha")
     args = ap.parse_args()
     cfg = load_config(args.config)
     res, prep = cfg["results_dir"], cfg["data"]["prep_dir"]
@@ -65,6 +67,11 @@ def main() -> None:
         if (res / f"{args.stage2}_s{s}" / "predictions_test.csv").is_file():
             p2 = stage2_probs(res / f"{args.stage2}_s{s}", rows, "test", prep, cpu)
             comps.append(("E08 duas etapas − E07 etapa 1", s, combine(raw, p2, 0.5), raw))
+        for other in args.vs:
+            q = stage1_probs(res / f"{other}_s{s}", rows, "test", prep, cpu)
+            comps.append((f"{other} − {args.stage1}", s, q.argmax(1), raw))
+            comps.append((f"{other} + trilha − {args.stage1} + trilha", s,
+                          smooth(q, track, secs, None).argmax(1), smo))
 
     lines = [f"# IC 95% por bootstrap sobre os vídeos do test ({len(np.unique(vid))} vídeos, "
              f"{args.n} reamostragens)", "",
@@ -78,7 +85,7 @@ def main() -> None:
         lines.append(f"| {name} | {s} | {f(mf1(y, pa, np.arange(len(y))))} | {f(lo)} a {f(hi)} | "
                      f"{f(mf1(y, pa, np.arange(len(y))) - mf1(y, pb, np.arange(len(y))))} | "
                      f"{f(dlo)} a {f(dhi)} | {(rd > 0).mean():.2f} |".replace("0.", "0,"))
-    out = res / "bootstrap_ci.md"
+    out = res / ("bootstrap_ci.md" if not args.vs else "bootstrap_ci_backbones.md")
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 
