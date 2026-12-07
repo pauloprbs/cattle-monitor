@@ -378,6 +378,52 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
   só diferenças pareadas são informativas. O ganho do E09 é significativo em 2 de 3 sementes e
   positivo nas 3; o E08 é empate.
 
+### Análise de erros ruminação ↔ deitado: galeria, luz e prior (07/12)
+
+- **Galeria:** `python scripts/error_gallery.py` (B frame único, semente 1) gera 24 exemplos
+  sorteados de cada sentido do erro e 24 acertos em `results/figures/gallery_*.jpg`, mais um
+  CSV com coluna `causa` para classificar à mão. Impressão visual (preliminar, a confirmar):
+  nos erros ruminação → deitado predominam cenas noturnas em IR, cabeça atrás das barras da
+  baia ou fora do recorte e recortes com mais de uma vaca; nos erros deitado → ruminação
+  predominam cenas diurnas com a vaca de cabeça erguida e visível. O modelo parece usar "cabeça
+  erguida" e a iluminação como atalho para ruminação.
+- **Erro por condição de luz** (IR = saturação média do quadro < 8; mesmas 3 sementes):
+
+  | erro | dia | noite (IR) |
+  |---|---|---|
+  | ruminação → deitado | 0,21–0,30 | 0,36–0,37 |
+  | deitado → ruminação | 0,53–0,59 | 0,21–0,26 |
+
+- **Fração de ruminação entre vacas deitadas, por split e luz:**
+
+  | split | dia | noite (IR) |
+  |---|---|---|
+  | train | 0,60 | 0,49 |
+  | val | 0,51 | 0,38 |
+  | test | **0,86** | **0,76** |
+
+- **Conclusão:** há um **desvio de prior** forte entre os blocos de vídeos: no test quase toda
+  vaca deitada está ruminando, ao contrário do train e do val. Isso explica a distância entre val
+  e test, o limiar do E09 que não transfere e a precisão baixa de deitado no test (306 amostras,
+  modelo calibrado para ~50%). O modelo também aprendeu a luz como atalho, coerente com o prior
+  do train (mais ruminação de dia).
+
+### E11: correção do desvio de prior sem rótulos (07/12)
+
+- **Hipótese:** se o problema do test é prior, estimá-lo sem rótulos e reponderar as
+  probabilidades (EM de Saerens, Latinne e Decaestecker, 2002) deve recuperar deitado e ruminação.
+- **Método:** prior de treino efetivo ∝ √n (por causa do peso 1/√n na perda); EM em cada split
+  separadamente, sem rótulos; variante com temperatura ajustada no val, porque o EM pressupõe
+  probabilidades calibradas.
+- **Comando:** `python scripts/eval_prior_shift.py`
+- **Resultado (3 sementes):** o EM estima bem o prior do test (ruminação 0,34 x real 0,35;
+  alimentação 0,265 x 0,276), mas o macro-F1 não melhora: EM 0,691 ± 0,011 (x 0,692), EM +
+  temperatura 0,673 ± 0,040, temperatura + EM + trilha 0,681 ± 0,052 (x 0,708 só com a trilha).
+  Ruminação sobe (0,737 → 0,789), bebendo cai (0,606 → 0,484).
+- **Conclusão:** negativo para macro-F1. A regra de Bayes com o prior novo maximiza acurácia e
+  empurra a decisão para as classes frequentes, o que pune a classe rara (bebendo) no macro-F1.
+  Fica como ferramenta de diagnóstico: o desvio de prior do test é detectável sem rótulos.
+
 ---
 
 ## Próximos experimentos (fila)
