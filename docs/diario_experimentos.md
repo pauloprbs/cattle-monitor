@@ -110,6 +110,9 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
 | E07 | 04/12 | `B_finetune_center_s{1,2,3}` | E04 com 3 sementes | 0,748 ± 0,011 | 0,692 ± 0,011 | 0,670 | B supera A (+2,6 pp test, +5,6 pp val) |
 | E08 | 07/12 | `B_finetune_center_s1` + `C_chew_s1` | duas etapas: R(2+1)D-18 decide ruminação x deitado | 0,742 | 0,680 | 0,690 | sem ganho (etapa 1 sozinha: 0,682); teto 0,830 |
 | E09 | 07/12 | `B_finetune_center_s{1,2,3}` + trilhas | E07 com média das probabilidades na trilha (IoU) | 0,764 | 0,708 ± 0,005 | 0,683 | +1,6 pp, ganho nas 3 sementes; limiar no val não ajuda |
+| E10 | 07/12 | — | diagnóstico de movimento ruminação x deitado (112 e 224 px) | — | — | — | AUC test 0,56–0,58: sinal fraco, resolução não ajuda |
+| E11 | 07/12 | `B_finetune_center_s{1,2,3}` | correção de desvio de prior por EM (sem rótulos) | — | 0,691 ± 0,011 | 0,648 | estima bem o prior, macro-F1 não sobe |
+| E12 | 07/12 | `B_finetune_efficientnet_v2_s_center_s{1,2,3}` + trilhas | EfficientNetV2-S no lugar da ResNet18 | 0,784 | 0,719 ± 0,007 | 0,703 | melhor no val e no test; trilha soma pouco |
 
 ---
 
