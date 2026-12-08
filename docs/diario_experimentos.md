@@ -557,6 +557,52 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
 
 ---
 
+## Tracking (8-Calves)
+
+### T01: detector YOLO11n + ByteTrack × BoT-SORT no 8-Calves (08/12)
+
+- **Dados:** 1 vídeo de 1 h (67.760 frames, 20 fps, 800×600), 8 bezerras Holandesas num
+  baia, câmera oblíqua; 537.910 caixas com identidade 1–8 (geradas com YOLOv8m + ByteTrack e
+  corrigidas à mão). 94% dos frames com as 8 visíveis. Detector na divisão oficial: 500 frames
+  de treino (amfeed 2–3, pmfeed 1–3), 100 de validação (amfeed 4); pmfeed 4/03 é do mesmo dia
+  do vídeo e fica de fora. `python scripts/prepare_8calves.py`, `train_detector.py`,
+  `detect_video.py`, `eval_tracking.py`.
+- **Avaliação própria:** o script oficial numera os frames pela ordem dos arquivos de saída
+  (frame sem detecção desalinha o resto) e grava "top" como o y de baixo; reescrevi com o
+  índice real do frame. MOTA/IDF1/trocas via motmetrics (IoU >= 0,5); HOTA implementado
+  seguindo o TrackEval (testes unitários com valor analítico; não comparei com o TrackEval
+  instalado). Trackers do Ultralytics rodando offline sobre detecções em cache; BoT-SORT sem
+  compensação de movimento (câmera fixa) e sem ReID.
+- **Ajuste sem vazar:** limiares escolhidos só nos primeiros 20% do vídeo (frames 1–13.552);
+  resultados abaixo nos 80% restantes (13.553–67.760, 45 min).
+- **Detector (vídeo inteiro, 1 a cada 10 frames):** YOLO11n mAP50:95 0,633, mAP50 0,985,
+  2,1 ms/imagem. O paper reporta 0,610 ± 0,027 para o YOLO11n e 0,664 para o melhor YOLO.
+- **Tracking (frames 13.553–67.760):**
+
+  | detecções | tracker | config | HOTA | AssA | MOTA | IDF1 | trocas/h |
+  |---|---|---|---|---|---|---|---|
+  | caixas anotadas (oráculo) | ByteTrack | padrão | 0,641 | 0,431 | 1,000 | 0,565 | 61 |
+  | caixas anotadas (oráculo) | BoT-SORT | padrão | 0,695 | 0,486 | 1,000 | 0,594 | 58 |
+  | YOLO11n | ByteTrack | padrão | 0,331 | 0,141 | 0,953 | 0,256 | 643 |
+  | YOLO11n | BoT-SORT | padrão | 0,333 | 0,143 | 0,952 | 0,265 | 578 |
+  | YOLO11n | ByteTrack | high 0,5, new 0,7, match 0,9 | 0,380 | 0,188 | 0,941 | 0,365 | 207 |
+  | YOLO11n | BoT-SORT | high 0,4, new 0,7, match 0,9 | **0,401** | **0,212** | 0,944 | **0,379** | **165** |
+  | paper (YOLOv8m, padrão, trecho não informado) | ByteTrack / BoT-SORT | padrão | — | — | 0,927 / 0,922 | 0,267 / 0,269 | 442 / 424 trocas |
+
+- **Diagnósticos:** no oráculo, aumentar o `track_buffer` (30 → 3000 frames) não muda nada:
+  as trocas acontecem quando as bezerras se sobrepõem e se cruzam, não quando somem. Os
+  limiares padrão (abrir trilha com conf 0,25) criam trilhas espúrias com detecções fracas;
+  subir o limiar de nova trilha corta as trocas em ~3×. Os primeiros 20% do vídeo são bem
+  mais fáceis (IDF1 0,91 no ajuste contra 0,38 no resto).
+- **Conclusão:** com as configurações padrão reproduzimos a ordem de grandeza do paper (IDF1
+  ~0,26); o ajuste dos limiares sobe o IDF1 em ~45% relativos e reduz as trocas de ~600 para
+  ~165 por hora. Mesmo assim, **com caixas perfeitas o IDF1 não passa de 0,6 (~50 trocas/h)**:
+  associação só por movimento e IoU não mantém identidade por 1 h numa baia cheia. Isso
+  motiva a reancoragem periódica por identificação (Fase 4): o 8-Calves tem as 8 identidades
+  rotuladas, o que permite testar isso direto.
+
+---
+
 ## Próximos experimentos (fila)
 
 1. Evidências para o resultado negativo do E08: intervalo de confiança por bootstrap sobre os
