@@ -45,6 +45,8 @@ def main() -> None:
     ap.add_argument("--epochs", type=int)
     ap.add_argument("--num-workers", type=int)
     ap.add_argument("--augment", action="store_true", help="liga augmentação (só finetune)")
+    ap.add_argument("--augment-strong", action="store_true",
+                    help="E13: recorte, cinza, gama, ruído e desfoque (só finetune)")
     ap.add_argument("--temporal", choices=["lstm", "center", "mean"], default="lstm",
                     help="lstm = 16 frames em ordem; center = só o frame central "
                          "(quadro-chave); mean = média dos 16 frames, sem ordem (só frozen)")
@@ -70,6 +72,8 @@ def main() -> None:
         tcfg["num_workers"] = args.num_workers
     if args.augment:
         mcfg["augment"] = True
+    if args.augment_strong:
+        mcfg["augment"] = "strong"
     if args.seed is not None:
         tcfg["seed"] = args.seed
     if args.lr_backbone is not None:
@@ -89,7 +93,7 @@ def main() -> None:
         ap.error("--temporal mean só existe no modo frozen")
     run = args.run_name or {"frozen": "A_frozen", "finetune": "B_finetune"}[args.mode] + (
         f"_{args.backbone}" if args.backbone != "resnet18" else "") + (
-        "_aug" if mcfg.get("augment") else "") + (
+        ("_augs" if mcfg.get("augment") == "strong" else "_aug") if mcfg.get("augment") else "") + (
         f"_{args.temporal}" if args.temporal != "lstm" else "") + (
         f"_lrb{args.lr_backbone:g}" if args.lr_backbone is not None else "") + (
         f"_cv{args.cv_k}f{args.cv_fold}" if args.cv_fold is not None else "") + (

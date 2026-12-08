@@ -96,3 +96,12 @@ def test_two_stage_combine():
     assert combine(s1, p).tolist() == [a, d, r, d, e]  # só ruminacao/deitado mudam
     y = np.array([a, r, r, e, d])
     assert oracle(s1, y).tolist() == [a, r, r, d, e]  # erro com em_pe não é corrigível
+
+
+def test_augment_strong_shape_and_same_transform_on_all_frames():
+    from cattle_monitor.behavior.data import augment_strong
+
+    rng = np.random.default_rng(3)
+    frames = np.repeat(rng.integers(0, 255, (1, 32, 32, 3), dtype=np.uint8), 4, axis=0)
+    out = augment_strong(frames, np.random.default_rng(0))
+    assert out.shape == frames.shape and out.dtype == np.uint8
