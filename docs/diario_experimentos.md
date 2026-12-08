@@ -459,6 +459,34 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
   0,719 ± 0,007, acurácia 0,784.** Ressalva: a diferença para a ResNet18 + trilha (~1 pp) não é
   significativa por semente com 80 vídeos de test.
 
+### E14: validação cruzada por blocos de vídeo, 5 folds (07–08/12)
+
+- **Objetivo:** protocolo da Fase 3 (validação cruzada) e resposta à pergunta "o resultado depende
+  da divisão?". A divisão fixa dos E01–E13 tem um test atípico (86% de ruminação entre deitadas).
+- **Protocolo:** blocos de 10 vídeos contíguos sorteados (semente 42) em 5 partições; em cada fold
+  uma partição é o test (97–110 vídeos), 15% dos blocos restantes o val, o resto o train (~65%).
+  Cada vídeo é testado exatamente uma vez. Configuração do E07/E12, semente 1. Raio da média na
+  trilha escolhido no val de cada fold. `python scripts/train_behavior.py ... --cv-fold {0..4}` e
+  `python scripts/eval_cv.py --runs B_finetune_efficientnet_v2_s_center B_finetune_center`
+- **Fração de ruminação entre deitadas no test de cada fold:** 0,49 / 0,71 / 0,47 / 0,54 / 0,61.
+- **Resultado (macro-F1; média ± dp dos 5 folds e agregado sobre todos os vídeos):**
+
+  | etapa 1 | sem média | + média na trilha | agregado (trilha) | acurácia agregada |
+  |---|---|---|---|---|
+  | ResNet18 | 0,668 ± 0,028 | 0,667 ± 0,031 | 0,672 | 0,734 |
+  | EfficientNetV2-S | 0,677 ± 0,032 | 0,688 ± 0,034 | 0,696 | 0,738 |
+  | ensemble 50/50 (média das probabilidades) | — | **0,697 ± 0,041** | **0,706** | **0,751** |
+
+  Por fold, EfficientNetV2-S + trilha: 0,645 / 0,675 / 0,709 / 0,735 / 0,678. Por classe
+  (agregado, trilha): alimentação 0,815, bebendo 0,607, ruminação 0,603, deitado 0,600, em pé 0,855.
+- **Conclusão:** a divisão fixa era favorável: com validação cruzada a EfficientNetV2-S + trilha
+  cai de 0,719 para 0,688 ± 0,034, e os folds vão de 0,645 a 0,735, ou seja, **um número de
+  divisão única varia ±3–4 pp só pela escolha dos vídeos**. A EfficientNetV2-S continua acima
+  da ResNet18 (+2,1 pp com trilha) e a trilha ajuda a EfficientNet nos 5 folds. O ensemble soma
+  ~1 pp. Ruminação e deitado ficam equilibrados (~0,60 cada) quando o prior não é extremo. Contra
+  o trabalho comparável (Animals 2026, divisão única, 0,7246), o melhor resultado em validação
+  cruzada (0,697–0,706) fica ~2–3 pp abaixo, dentro da variação entre folds.
+
 ---
 
 ## Próximos experimentos (fila)

@@ -1,0 +1,62 @@
+backbone: efficientnet_v2_s
+chew:
+  augment: true
+  batch_size: 8
+  classes:
+  - deitado
+  - ruminacao
+  crop: 112
+  dropout: 0.5
+  epochs: 12
+  lr_backbone: 0.0001
+  lr_head: 0.001
+  patience: 4
+  stride: 2
+  window: 32
+clip:
+  crop: 224
+  window: 16
+cv:
+  fold: 3
+  k: 5
+data:
+  ann_files:
+  - annotations/ava_train_v2.1.csv
+  - annotations/ava_val_v2.1.csv
+  prep_dir: C:\Users\paulobaliza\personal\cattle-monitor\data\cbvd-5-prep
+  root: C:\Users\paulobaliza\personal\cattle-monitor\data\cbvd-5
+  videos_subdir: videos/videos
+finetune:
+  augment: false
+  batch_size: 16
+  epochs: 15
+  lr_backbone: 0.0001
+  lr_head: 0.001
+  trainable_layers:
+  - features.6
+  - features.7
+frozen:
+  batch_size: 256
+  epochs: 60
+  lr: 0.001
+mode: finetune
+model:
+  dropout: 0.3
+  lstm_hidden: 256
+  lstm_layers: 1
+results_dir: C:\Users\paulobaliza\personal\cattle-monitor\results
+run: B_finetune_efficientnet_v2_s_center_cv5f3_s1
+split:
+  block_size: 10
+  fractions:
+  - 0.7
+  - 0.15
+  - 0.15
+  seed: 42
+temporal: center
+train:
+  class_weighting: inverse_sqrt
+  num_workers: 4
+  patience: 6
+  seed: 1
+  weight_decay: 0.0001

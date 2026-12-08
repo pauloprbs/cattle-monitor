@@ -1,0 +1,6 @@
+real \ previsto,alimentacao,bebendo,ruminacao,deitado,em_pe
+alimentacao,1159,0,11,1,90
+bebendo,0,33,3,0,73
+ruminacao,219,0,689,325,38
+deitado,2,0,323,496,4
+em_pe,88,21,18,3,1133
