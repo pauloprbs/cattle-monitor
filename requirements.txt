@@ -8,3 +8,4 @@ opencv-python-headless
 scikit-learn
 pyyaml
 transformers  # E15: backbones CLIP e DINOv2 (features congeladas)
+pandas>=2.0

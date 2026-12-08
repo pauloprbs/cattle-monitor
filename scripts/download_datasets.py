@@ -11,7 +11,7 @@ Uso:
     python scripts/download_datasets.py all --data-dir D:/datasets
 
 Pré-requisitos por dataset (o script avisa e pula se faltar algo):
-    8-Calves -> git, git-lfs (e bash para o make_dataset.sh oficial)
+    8-Calves -> git, git-lfs
     CBVD-5   -> kaggle CLI autenticado (~/.kaggle/kaggle.json)
     BECA     -> nada além do Python
 """
@@ -23,6 +23,7 @@ import json
 import shutil
 import subprocess
 import sys
+import tarfile
 import urllib.request
 from pathlib import Path
 
@@ -49,6 +50,24 @@ def _is_nonempty_dir(path: Path) -> bool:
 # ------------------------------------------------------------------
 # 8-Calves (Fang et al., 2025) - HuggingFace, via git-lfs
 # ------------------------------------------------------------------
+def make_8calves(dest: Path) -> None:
+    """Equivalente em Python do make_dataset.sh oficial (sem depender de bash):
+    extrai amfeed/pmfeed em hand_labelled_frames/, video.tar na raiz e renomeia o pkl."""
+    frames = dest / "hand_labelled_frames"
+    for name, out in (("amfeed.tar", frames), ("pmfeed.tar", frames), ("video.tar", dest)):
+        tar_path = dest / "data" / name
+        if not tar_path.is_file():
+            print(f"AVISO: {tar_path} não encontrado; pulei.")
+            continue
+        out.mkdir(parents=True, exist_ok=True)
+        print(f"extraindo {name} -> {out}")
+        with tarfile.open(tar_path) as tf:
+            tf.extractall(out, filter="data")
+    pkl = dest / "pmfeed_4_3_16.pkl"
+    if pkl.is_file():
+        pkl.rename(dest / "pmfeed_4_3_16_bboxes_and_labels.pkl")
+
+
 def download_8calves(data_dir: Path) -> str:
     print("=== 8-Calves ===")
     if shutil.which("git") is None or shutil.which("git-lfs") is None:
@@ -66,15 +85,7 @@ def download_8calves(data_dir: Path) -> str:
         # de chave SSH cadastrada no Hugging Face.
         subprocess.run(["git", "clone", "--depth", "1", CALVES_URL, str(dest)], check=True)
 
-    make_script = dest / "make_dataset.sh"
-    if not make_script.is_file():
-        print(f"AVISO: make_dataset.sh não encontrado em {dest} — confira manualmente.")
-    elif shutil.which("bash") is None:
-        print("AVISO: make_dataset.sh (script oficial do dataset) precisa de bash.")
-        print(f"  Rode manualmente em Git Bash/WSL: cd {dest} && bash make_dataset.sh")
-    else:
-        print("Rodando make_dataset.sh (script oficial do dataset)...")
-        subprocess.run(["bash", "make_dataset.sh"], cwd=dest, check=True)
+    make_8calves(dest)
 
     print(f"8-Calves pronto em {dest}")
     print("(O ambiente de benchmark deles - conda/pip_requirements.txt dentro da pasta -")
