@@ -1,0 +1,34 @@
+# Tracking no 8-Calves (Fang et al. 2025). Caminhos relativos à raiz do repositório.
+
+data:
+  root: data/8-calves
+  prep_dir: data/8-calves-prep        # dataset YOLO, frames de teste e detecções em cache
+  video: pmfeed_4_3_16.mp4
+  annotations: pmfeed_4_3_16_bboxes_and_labels.pkl
+  frames_subdir: hand_labelled_frames
+  width: 800
+  height: 600
+  fps: 20
+
+# Divisão oficial do detector (create_yolo_dataset.sh do dataset). pmfeed_4_3 é do mesmo
+# dia do vídeo de teste e fica de fora para não vazar; amfeed_8_3 e amfeed_9_3 também não
+# são usadas pelo benchmark original.
+split:
+  train: [amfeed_2_3, amfeed_3_3, pmfeed_1_3, pmfeed_2_3, pmfeed_3_3]
+  val: [amfeed_4_3]
+
+detector:
+  model: yolo11n.pt
+  epochs: 100
+  patience: 20
+  imgsz: 640
+  batch: 16
+  workers: 4
+  test_stride: 10          # mAP no vídeo com 1 frame a cada 10 (6.776 frames)
+  det_conf: 0.05           # limiar das detecções guardadas em cache (o tracker filtra depois)
+  max_det: 30
+
+tracking:
+  iou_eval: 0.5            # IoU mínimo para casar caixa do tracker com a verdade (CLEAR/IDF1)
+
+results_dir: results

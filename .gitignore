@@ -222,3 +222,6 @@ __pycache__
 data/
 # checkpoints de treino (métricas em results/ são versionadas)
 results/**/*.pt
+
+# pesos baixados pelo Ultralytics na raiz
+/*.pt
