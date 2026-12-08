@@ -1,0 +1,75 @@
+backbone: clip_b16
+chew:
+  augment: true
+  batch_size: 8
+  classes:
+  - deitado
+  - ruminacao
+  crop: 112
+  dropout: 0.5
+  epochs: 12
+  lr_backbone: 0.0001
+  lr_head: 0.001
+  patience: 4
+  stride: 2
+  window: 32
+clip:
+  crop: 224
+  window: 16
+cv:
+  fold: 1
+  k: 5
+data:
+  ann_files:
+  - annotations/ava_train_v2.1.csv
+  - annotations/ava_val_v2.1.csv
+  prep_dir: C:\Users\paulobaliza\personal\cattle-monitor\data\cbvd-5-prep
+  root: C:\Users\paulobaliza\personal\cattle-monitor\data\cbvd-5
+  videos_subdir: videos/videos
+finetune:
+  augment: false
+  batch_size: 16
+  epochs: 15
+  lr_backbone: 0.0001
+  lr_head: 0.001
+  trainable_layers:
+  - layer4
+frozen:
+  batch_size: 256
+  epochs: 60
+  lr: 0.001
+head:
+  batch_size: 256
+  dropout: 0.5
+  epochs: 100
+  feat_noise: 0.0
+  hidden: 512
+  lr: 0.001
+  patience: 10
+  weight_decay: 0.01
+model:
+  dropout: 0.3
+  lstm_hidden: 256
+  lstm_layers: 1
+results_dir: C:\Users\paulobaliza\personal\cattle-monitor\results
+run: F_clip_b16_cv5f1_s1
+split:
+  block_size: 10
+  fractions:
+  - 0.7
+  - 0.15
+  - 0.15
+  seed: 42
+stage: feature_head
+train:
+  class_weighting: inverse_sqrt
+  num_workers: 6
+  patience: 6
+  seed: 42
+  weight_decay: 0.0001
+train_dist:
+  alimentacao: 3306
+  bebendo: 402
+  deitado: 3234
+  em_pe: 6054
+  ruminacao: 3344

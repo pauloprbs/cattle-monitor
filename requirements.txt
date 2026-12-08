@@ -7,3 +7,4 @@ six  # kaggle 2.2.5 importa six mas não declara a dependência
 opencv-python-headless
 scikit-learn
 pyyaml
+transformers  # E15: backbones CLIP e DINOv2 (features congeladas)
