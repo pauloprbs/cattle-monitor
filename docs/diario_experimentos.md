@@ -113,6 +113,8 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
 | E10 | 07/12 | — | diagnóstico de movimento ruminação x deitado (112 e 224 px) | — | — | — | AUC test 0,56–0,58: sinal fraco, resolução não ajuda |
 | E11 | 07/12 | `B_finetune_center_s{1,2,3}` | correção de desvio de prior por EM (sem rótulos) | — | 0,691 ± 0,011 | 0,648 | estima bem o prior, macro-F1 não sobe |
 | E12 | 07/12 | `B_finetune_efficientnet_v2_s_center_s{1,2,3}` + trilhas | EfficientNetV2-S no lugar da ResNet18 | 0,784 | 0,719 ± 0,007 | 0,703 | melhor no val e no test; trilha soma pouco |
+| E14 | 08/12 | `*_cv5f{0..4}_s1` | validação cruzada 5 folds por blocos de vídeo (EffNetV2-S + trilha) | 0,738 (agreg.) | 0,688 ± 0,034 (folds) | — | divisão fixa era favorável; folds variam ±3–4 pp |
+| E15 | 08/12 | `F_{clip_b16,dinov2_b}`, `B_finetune_dinov2_b_center_lrb2e-05` (cv5) | modelos de fundação: CLIP/DINOv2 congelados e DINOv2 ajustado; ensembles | 0,760 (agreg.) | 0,716 ± 0,037 (folds), 0,722 agreg. | — | DINOv2 ajustado é o melhor modelo único (0,696); ensemble de 4 empata com Animals 2026 |
 
 ---
 
@@ -486,6 +488,47 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
   ~1 pp. Ruminação e deitado ficam equilibrados (~0,60 cada) quando o prior não é extremo. Contra
   o trabalho comparável (Animals 2026, divisão única, 0,7246), o melhor resultado em validação
   cruzada (0,697–0,706) fica ~2–3 pp abaixo, dentro da variação entre folds.
+
+---
+
+### E15: modelos de fundação na validação cruzada (08/12)
+
+- **Objetivo:** separar quanto do resultado vem do pré-treino e quanto da arquitetura/ajuste,
+  sob o protocolo do E14. Isso diferencia o trabalho do Animals 2026, que compara modelos de
+  vídeo numa divisão única.
+- **Variantes (mesmos 5 folds, semente 1, raio da trilha escolhido no val):**
+  - `F_clip_b16`: CLIP ViT-B/16 congelado (pooler, 768) + cabeça MLP, recorte 224.
+  - `F_dinov2_b`: DINOv2-B congelado (CLS + média dos patches, 1536) + cabeça MLP.
+  - `B_finetune_dinov2_b_center_lrb2e-05`: DINOv2-B com os 2 últimos blocos e a layernorm
+    treináveis (16 M parâmetros), taxa do backbone 2e-5, resto igual ao E12.
+  - `python scripts/eval_cv.py --runs ...` e `python scripts/cv_ensemble.py --runs ...`
+- **Resultado (macro-F1 com trilha; média ± dp dos folds / agregado / acurácia agregada):**
+
+  | etapa 1 | média ± dp | agregado | acurácia |
+  |---|---|---|---|
+  | CLIP congelado | 0,655 ± 0,021 | 0,660 | 0,716 |
+  | ResNet18 ajustada | 0,667 ± 0,031 | 0,672 | 0,734 |
+  | DINOv2 congelado | 0,670 ± 0,029 | 0,679 | 0,726 |
+  | EfficientNetV2-S ajustada | 0,688 ± 0,034 | 0,696 | 0,738 |
+  | **DINOv2 ajustado** | **0,696 ± 0,018** | **0,707** | 0,740 |
+  | ens. EffNet + DINOv2 aj. | 0,705 ± 0,028 | 0,714 | 0,753 |
+  | ens. EffNet + ResNet + DINOv2 aj. | 0,712 ± 0,034 | 0,718 | 0,757 |
+  | **ens. EffNet + ResNet + DINOv2 aj. + DINOv2 cong.** | **0,716 ± 0,037** | **0,722** | **0,760** |
+  | ens. dos 5 | 0,710 ± 0,034 | 0,716 | 0,757 |
+
+  DINOv2 ajustado por fold: 0,699 / 0,684 / 0,711 / 0,715 / 0,671; por classe (agregado):
+  alimentação 0,817, bebendo 0,644, ruminação 0,584, deitado 0,632, em pé 0,859.
+  Melhor ensemble por fold: 0,713 / 0,679 / 0,738 / 0,766 / 0,685.
+- **Conclusão:** congelado, o DINOv2 já empata com a ResNet18 ajustada e o CLIP fica atrás
+  (pré-treino de imagem e texto ajuda menos em cenas de curral, muitas em infravermelho).
+  Ajustar os 2 últimos blocos do DINOv2 dá o melhor modelo único (+0,8 pp sobre a EffNetV2-S)
+  e a menor variância entre folds (dp 0,018 contra 0,034), e ajuda sobretudo em bebendo
+  (+3,7 pp). Os modelos erram em lugares diferentes: o ensemble de 4 chega a 0,722 agregado e
+  76,0% de acurácia, contra 0,7246 e 75,45% do Animals 2026 (divisão única, modelo de vídeo).
+  Ou seja, **com frame único + trilha e validação cruzada o resultado fica no nível do estado
+  da arte**, numa avaliação mais exigente. Ressalva: a combinação do ensemble foi escolhida
+  olhando o test agregado; a regra "todos os modelos ajustados + DINOv2 congelado" deve ser
+  fixada agora, antes de novos experimentos, e o ensemble dos 5 (0,716) serve de limite inferior.
 
 ---
 

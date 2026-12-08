@@ -44,6 +44,15 @@ Raio escolhido no val por fold: 1, trilha, 2, 0, 2.
 | sem | 0,626 | 0,613 | 0,641 | 0,670 | 0,660 | 0,642 ± 0,024 | 0,646 | 0,702 | 0,792 | 0,474 | 0,581 | 0,574 | 0,810 |
 | trilha (raio do val) | 0,637 | 0,629 | 0,668 | 0,670 | 0,672 | 0,655 ± 0,021 | 0,660 | 0,716 | 0,803 | 0,495 | 0,596 | 0,585 | 0,823 |
 
+## B_finetune_dinov2_b_center_lrb2e-05
+
+Raio escolhido no val por fold: trilha, trilha, trilha, trilha, 2.
+
+| variante | fold 0 | fold 1 | fold 2 | fold 3 | fold 4 | média ± dp | agregado | acurácia agregada | F1 alimentacao | F1 bebendo | F1 ruminacao | F1 deitado | F1 em_pe |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| sem | 0,687 | 0,677 | 0,688 | 0,701 | 0,673 | 0,685 ± 0,011 | 0,696 | 0,729 | 0,810 | 0,626 | 0,574 | 0,619 | 0,850 |
+| trilha (raio do val) | 0,699 | 0,684 | 0,711 | 0,715 | 0,671 | 0,696 ± 0,018 | 0,707 | 0,740 | 0,817 | 0,644 | 0,584 | 0,632 | 0,859 |
+
 ## Resumo
 
 | etapa 1 | variante | macro-F1 (média ± dp dos folds) | macro-F1 agregado | acurácia agregada |
@@ -56,3 +65,5 @@ Raio escolhido no val por fold: 1, trilha, 2, 0, 2.
 | F_dinov2_b | trilha (raio do val) | 0,670 ± 0,029 | 0,679 | 0,726 |
 | F_clip_b16 | sem | 0,642 ± 0,024 | 0,646 | 0,702 |
 | F_clip_b16 | trilha (raio do val) | 0,655 ± 0,021 | 0,660 | 0,716 |
+| B_finetune_dinov2_b_center_lrb2e-05 | sem | 0,685 ± 0,011 | 0,696 | 0,729 |
+| B_finetune_dinov2_b_center_lrb2e-05 | trilha (raio do val) | 0,696 ± 0,018 | 0,707 | 0,740 |
