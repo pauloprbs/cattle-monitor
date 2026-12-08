@@ -1,35 +1,65 @@
+"""E14: ensemble (média ponderada das probabilidades) de duas etapas 1 na validação cruzada.
+
+    python scripts/cv_ensemble.py [--runs B_finetune_efficientnet_v2_s_center B_finetune_center] [--weights 1 0.7 0.5]
+
+Usa as predições dos folds de eval_cv.py (results/<run>_cv<k>f<f>_s<seed>/). Raio da média na
+trilha escolhido no val de cada fold; o peso é reportado para todas as opções (0,5 = média simples,
+a opção que não depende do test).
+"""
+
+from __future__ import annotations
+
+import argparse
 import sys
 from pathlib import Path
 
 import numpy as np
 import torch
 
-sys.path.insert(0, "src")
-from cattle_monitor.behavior import metrics as M
-from cattle_monitor.behavior.cbvd5 import CLASSES, apply_cv_split, read_samples_csv
-from cattle_monitor.behavior.predictions import stage1_probs
-from cattle_monitor.behavior.tracks import link_tracks, smooth
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-prep, res = Path("data/cbvd-5-prep"), Path("results")
-base = read_samples_csv(prep / "samples.csv")
-runs = ["B_finetune_efficientnet_v2_s_center", "B_finetune_center"]
-cpu = torch.device("cpu")
-for w in (1.0, 0.7, 0.5):
-    fold_f1, ys, ps = [], [], []
-    for k in range(5):
-        rows = apply_cv_split(base, 10, 5, k, 0.15, 42)
-        out = {}
-        for split in ("val", "test"):
-            rs = [r for r in rows if r["split"] == split]
-            p = [stage1_probs(res / f"{r}_cv5f{k}_s1", rs, split, prep, cpu) for r in runs]
-            out[split] = (np.array([r["label"] for r in rs]), w * p[0] + (1 - w) * p[1], link_tracks(rs),
-                          np.array([r["sec"] for r in rs]))
-        yv, pv, tv, sv = out["val"]
-        best = max([0, 1, 2, None], key=lambda r: M.compute(yv, smooth(pv, tv, sv, r).argmax(1), CLASSES)["macro_f1"])
-        yt, pt, tt, st = out["test"]
-        pred = smooth(pt, tt, st, best).argmax(1)
-        fold_f1.append(M.compute(yt, pred, CLASSES)["macro_f1"])
-        ys.append(yt); ps.append(pred)
-    agg = M.compute(np.concatenate(ys), np.concatenate(ps), CLASSES)
-    print(f"peso EffNet {w}: folds {np.round(fold_f1, 3)} média {np.mean(fold_f1):.3f} ± {np.std(fold_f1, ddof=1):.3f} "
-          f"| agregado {agg['macro_f1']:.3f} acc {agg['accuracy']:.3f}")
+from cattle_monitor.behavior import metrics as M  # noqa: E402
+from cattle_monitor.behavior.cbvd5 import CLASSES, apply_cv_split, read_samples_csv  # noqa: E402
+from cattle_monitor.behavior.config import load_config  # noqa: E402
+from cattle_monitor.behavior.predictions import stage1_probs  # noqa: E402
+from cattle_monitor.behavior.tracks import link_tracks, smooth  # noqa: E402
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default="configs/cbvd5.yaml")
+    ap.add_argument("--runs", nargs=2, default=["B_finetune_efficientnet_v2_s_center", "B_finetune_center"])
+    ap.add_argument("--weights", type=float, nargs="+", default=[1.0, 0.7, 0.5], help="peso do primeiro run")
+    ap.add_argument("--k", type=int, default=5)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--device", default="cpu")
+    args = ap.parse_args()
+    cfg = load_config(args.config)
+    prep, res, sc = cfg["data"]["prep_dir"], cfg["results_dir"], cfg["split"]
+    base = read_samples_csv(prep / "samples.csv")
+    device = torch.device(args.device)
+    folds = [apply_cv_split(base, sc["block_size"], args.k, k, sc["fractions"][1], sc["seed"]) for k in range(args.k)]
+    for w in args.weights:
+        fold_f1, ys, ps = [], [], []
+        for k, rows in enumerate(folds):
+            out = {}
+            for split in ("val", "test"):
+                rs = [r for r in rows if r["split"] == split]
+                p = [stage1_probs(res / f"{r}_cv{args.k}f{k}_s{args.seed}", rs, split, prep, device) for r in args.runs]
+                out[split] = (np.array([r["label"] for r in rs]), w * p[0] + (1 - w) * p[1], link_tracks(rs),
+                              np.array([r["sec"] for r in rs]))
+            yv, pv, tv, sv = out["val"]
+            best = max([0, 1, 2, None],
+                       key=lambda r: M.compute(yv, smooth(pv, tv, sv, r).argmax(1), CLASSES)["macro_f1"])
+            yt, pt, tt, st = out["test"]
+            pred = smooth(pt, tt, st, best).argmax(1)
+            fold_f1.append(M.compute(yt, pred, CLASSES)["macro_f1"])
+            ys.append(yt)
+            ps.append(pred)
+        agg = M.compute(np.concatenate(ys), np.concatenate(ps), CLASSES)
+        print(f"peso {args.runs[0]} {w}: folds {np.round(fold_f1, 3)} média {np.mean(fold_f1):.3f} ± "
+              f"{np.std(fold_f1, ddof=1):.3f} | agregado {agg['macro_f1']:.3f} acc {agg['accuracy']:.3f}")
+
+
+if __name__ == "__main__":
+    main()
