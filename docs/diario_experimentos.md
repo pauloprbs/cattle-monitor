@@ -115,6 +115,7 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
 | E12 | 07/12 | `B_finetune_efficientnet_v2_s_center_s{1,2,3}` + trilhas | EfficientNetV2-S no lugar da ResNet18 | 0,784 | 0,719 ± 0,007 | 0,703 | melhor no val e no test; trilha soma pouco |
 | E14 | 08/12 | `*_cv5f{0..4}_s1` | validação cruzada 5 folds por blocos de vídeo (EffNetV2-S + trilha) | 0,738 (agreg.) | 0,688 ± 0,034 (folds) | — | divisão fixa era favorável; folds variam ±3–4 pp |
 | E15 | 08/12 | `F_{clip_b16,dinov2_b}`, `B_finetune_dinov2_b_center_lrb2e-05` (cv5) | modelos de fundação: CLIP/DINOv2 congelados e DINOv2 ajustado; ensembles | 0,760 (agreg.) | 0,716 ± 0,037 (folds), 0,722 agreg. | — | DINOv2 ajustado é o melhor modelo único (0,696); ensemble de 4 empata com Animals 2026 |
+| E13 | 08/12 | `B_finetune_efficientnet_v2_s_augs_center_cv5f{0..4}_s1` | EffNetV2-S com augmentação forte (luz, cinza, ruído, recorte) | 0,729 (agreg.) | 0,689 ± 0,024 (folds) | — | empata com sem augmentação; menos variância; ensemble satura em 0,72 |
 
 ---
 
@@ -529,6 +530,30 @@ Comportamento, CBVD-5, 5 classes. Test com 3.413 clipes. "± dp" = desvio entre 
   da arte**, numa avaliação mais exigente. Ressalva: a combinação do ensemble foi escolhida
   olhando o test agregado; a regra "todos os modelos ajustados + DINOv2 congelado" deve ser
   fixada agora, antes de novos experimentos, e o ensemble dos 5 (0,716) serve de limite inferior.
+
+---
+
+### E13: augmentação forte na EfficientNetV2-S, validação cruzada (08/12)
+
+- **Objetivo:** atacar o atalho de iluminação (dia × infravermelho) e o overfitting precoce com
+  augmentação fotométrica, no espírito do reconhecimento facial.
+- **Protocolo:** E14 com `--augment-strong`: recorte aleatório 0,7–1, espelhamento, tons de cinza
+  (p = 0,3), gama 0,7–1,5, brilho e contraste, ruído gaussiano, desfoque (p = 0,2). Semente 1.
+- **Resultado (macro-F1 com trilha; média ± dp / agregado / acurácia):**
+
+  | etapa 1 | média ± dp | agregado | acurácia |
+  |---|---|---|---|
+  | EffNetV2-S | 0,688 ± 0,034 | 0,696 | 0,738 |
+  | EffNetV2-S + augmentação forte | 0,689 ± 0,024 | 0,694 | 0,729 |
+  | ensemble (regra fixada no E15: ajustados + DINOv2 congelado, agora 5 modelos) | 0,715 ± 0,034 | 0,722 | 0,761 |
+  | ensemble dos 6 modelos | 0,717 ± 0,040 | 0,723 | 0,763 |
+
+- **Conclusão:** a augmentação forte não muda a média, só reduz a variância entre folds (dp 0,024
+  contra 0,034): ela não resolve o atalho de luz, que está no rótulo e no prior, não só na
+  aparência. Acrescentá-la ao ensemble não muda o resultado (0,722–0,723): os ensembles
+  **saturaram em ~0,72 agregado / 76% de acurácia**, no nível do Animals 2026 (0,7246 / 75,45%).
+  Com frame único, os ganhos restantes parecem limitados pela intermitência do rótulo
+  ruminação ↔ deitado (E08, análise de erros), não pelo backbone.
 
 ---
 
