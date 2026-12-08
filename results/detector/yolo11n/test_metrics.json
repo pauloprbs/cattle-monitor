@@ -1,0 +1,9 @@
+{
+  "map50_95": 0.6334211527156326,
+  "map50": 0.9851793869698016,
+  "map75": 0.7426953470950188,
+  "precision": 0.9719029501499833,
+  "recall": 0.9680586026103447,
+  "ms_per_img": 2.0772778337896685,
+  "test_yaml": "C:\\Users\\paulobaliza\\personal\\cattle-monitor\\data\\8-calves-prep\\data_test_s10.yaml"
+}
