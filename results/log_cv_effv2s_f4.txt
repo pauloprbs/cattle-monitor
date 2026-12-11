@@ -1,0 +1,68 @@
+﻿.venv\Scripts\python : {"ts": "2026-12-07T21:22:09.456588+00:00", "level": "INFO", "logger": "cattle_monitor.train", 
+"msg": "início", "run": "B_finetune_efficientnet_v2_s_center_cv5f4_s1", "mode": "finetune", "device": "cuda", "bf16": 
+true, "batch_size": 16, "trainable_params": 16468269, "n": {"train": 16360, "val": 4222, "test": 4729}, "train_dist": 
+{"em_pe": 5612, "ruminacao": 3883, "alimentacao": 3645, "deitado": 2627, "bebendo": 593}}
+No linha:1 caractere:325
++ ...  in 0..4) { .venv\Scripts\python scripts\train_behavior.py --mode fin ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ({"ts": "2026-12...bebendo": 593}}:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+{"ts": "2026-12-07T21:24:16.617799+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+1, "train_loss": 0.5300224928080598, "train_macro_f1": 0.7638852355085645, "val_loss": 0.9180263263186196, "val_acc": 
+0.708668877309332, "val_macro_f1": 0.6116478931631919, "elapsed_s": 127.2}
+{"ts": "2026-12-07T21:25:55.410939+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+2, "train_loss": 0.2530839497364675, "train_macro_f1": 0.900633226530552, "val_loss": 0.9515692205761689, "val_acc": 
+0.6923259118900995, "val_macro_f1": 0.61981554901335, "elapsed_s": 226.0}
+{"ts": "2026-12-07T21:27:34.421618+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+3, "train_loss": 0.17172121651343145, "train_macro_f1": 0.9348956530598777, "val_loss": 1.07325154975099, "val_acc": 
+0.6968261487446707, "val_macro_f1": 0.6221778889903374, "elapsed_s": 325.0}
+{"ts": "2026-12-07T21:29:14.171424+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+4, "train_loss": 0.12446501618365058, "train_macro_f1": 0.9529252638250707, "val_loss": 1.1249404987430598, "val_acc": 
+0.7181430601610611, "val_macro_f1": 0.6719236368930148, "elapsed_s": 424.7}
+{"ts": "2026-12-07T21:30:54.930753+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+5, "train_loss": 0.09281368204073703, "train_macro_f1": 0.9674429356576824, "val_loss": 1.2411036283776609, "val_acc": 
+0.7115111321648507, "val_macro_f1": 0.6502110583412595, "elapsed_s": 525.5}
+{"ts": "2026-12-07T21:32:37.299274+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+6, "train_loss": 0.08657206907586028, "train_macro_f1": 0.9665788887907334, "val_loss": 1.202452265829102, "val_acc": 
+0.7046423495973473, "val_macro_f1": 0.6345670166540112, "elapsed_s": 627.8}
+{"ts": "2026-12-07T21:34:19.269594+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+7, "train_loss": 0.0645243260181739, "train_macro_f1": 0.9770393285657653, "val_loss": 1.3888794701318783, "val_acc": 
+0.697063003315964, "val_macro_f1": 0.6283711664665115, "elapsed_s": 729.8}
+{"ts": "2026-12-07T21:35:59.188913+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+8, "train_loss": 0.05777972080120885, "train_macro_f1": 0.9769289765378539, "val_loss": 1.5879238329380874, "val_acc": 
+0.7181430601610611, "val_macro_f1": 0.6305979596694649, "elapsed_s": 829.7}
+{"ts": "2026-12-07T21:37:41.236405+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+9, "train_loss": 0.055154156749088926, "train_macro_f1": 0.9794441749611369, "val_loss": 1.3922684274830917, 
+"val_acc": 0.7141165324490762, "val_macro_f1": 0.6732275920166028, "elapsed_s": 931.8}
+{"ts": "2026-12-07T21:39:22.754950+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+10, "train_loss": 0.04354049729266998, "train_macro_f1": 0.9850004347369236, "val_loss": 1.461894787006232, "val_acc": 
+0.6899573661771672, "val_macro_f1": 0.6096805531067149, "elapsed_s": 1033.3}
+{"ts": "2026-12-07T21:41:03.860167+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+11, "train_loss": 0.04718231752604214, "train_macro_f1": 0.9817764772439801, "val_loss": 1.5504626576565488, 
+"val_acc": 0.7216958787304595, "val_macro_f1": 0.6863353517802665, "elapsed_s": 1134.4}
+{"ts": "2026-12-07T21:42:46.572648+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+12, "train_loss": 0.03938188514035209, "train_macro_f1": 0.9864425046395977, "val_loss": 1.5411519852517837, 
+"val_acc": 0.7131691141639034, "val_macro_f1": 0.6452878594929834, "elapsed_s": 1237.1}
+{"ts": "2026-12-07T21:44:28.552980+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+13, "train_loss": 0.04270317602326552, "train_macro_f1": 0.9841428540237838, "val_loss": 1.61783047233016, "val_acc": 
+0.7046423495973473, "val_macro_f1": 0.649372234222652, "elapsed_s": 1339.1}
+{"ts": "2026-12-07T21:46:07.856537+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+14, "train_loss": 0.034837918336165064, "train_macro_f1": 0.9877819205282238, "val_loss": 1.7438285880409863, 
+"val_acc": 0.7081951681667457, "val_macro_f1": 0.6688934093348156, "elapsed_s": 1438.4}
+{"ts": "2026-12-07T21:47:49.863043+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+15, "train_loss": 0.03686020370885334, "train_macro_f1": 0.9881666744025839, "val_loss": 1.6221589516966726, 
+"val_acc": 0.708668877309332, "val_macro_f1": 0.6654911810034514, "elapsed_s": 1540.4}
+{"ts": "2026-12-07T21:48:34.139349+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "teste", 
+"accuracy": 0.731655741171495, "macro_f1": 0.6649610792122311}
+
+[B_finetune_efficientnet_v2_s_center_cv5f4_s1] test (melhor época 11)
+| classe | precisão | recall | F1 | suporte |
+|---|---|---|---|---|
+| alimentacao | 0.798 | 0.892 | 0.842 | 1261 |
+| bebendo | 0.704 | 0.349 | 0.466 | 109 |
+| ruminacao | 0.627 | 0.559 | 0.591 | 1271 |
+| deitado | 0.587 | 0.532 | 0.558 | 825 |
+| em_pe | 0.829 | 0.909 | 0.867 | 1263 |
+
+Acurácia 0.732 · macro-F1 0.665

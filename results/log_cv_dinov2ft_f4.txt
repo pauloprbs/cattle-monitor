@@ -1,0 +1,57 @@
+﻿.venv\Scripts\python : 
+No linha:1 caractere:325
++ ...  in 0..4) { .venv\Scripts\python scripts\train_behavior.py --mode fin ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]
+Loading weights:  18%|█▊        | 41/223 [00:00<00:00, 361.61it/s]
+Loading weights:  71%|███████   | 158/223 [00:00<00:00, 797.01it/s]
+Loading weights: 100%|██████████| 223/223 [00:00<00:00, 740.11it/s]
+{"ts": "2026-12-08T13:02:37.340464+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "início", "run": 
+"B_finetune_dinov2_b_center_lrb2e-05_cv5f4_s1", "mode": "finetune", "device": "cuda", "bf16": true, "batch_size": 16, 
+"trainable_params": 16018693, "n": {"train": 16360, "val": 4222, "test": 4729}, "train_dist": {"em_pe": 5612, 
+"ruminacao": 3883, "alimentacao": 3645, "deitado": 2627, "bebendo": 593}}
+{"ts": "2026-12-08T13:04:59.912663+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+1, "train_loss": 0.5971573261147898, "train_macro_f1": 0.732635771359013, "val_loss": 0.7534056471626321, "val_acc": 
+0.6890099478919943, "val_macro_f1": 0.6208513064500123, "elapsed_s": 142.6}
+{"ts": "2026-12-08T13:07:47.216741+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+2, "train_loss": 0.3945485856793912, "train_macro_f1": 0.8319648028281603, "val_loss": 0.8973726129599625, "val_acc": 
+0.6977735670298437, "val_macro_f1": 0.6263752729457529, "elapsed_s": 309.9}
+{"ts": "2026-12-08T13:12:04.365160+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+3, "train_loss": 0.26562123925295317, "train_macro_f1": 0.8960383286452498, "val_loss": 0.8403081518780107, "val_acc": 
+0.728564661297963, "val_macro_f1": 0.6710191453027067, "elapsed_s": 567.0}
+{"ts": "2026-12-08T13:16:24.710354+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+4, "train_loss": 0.1907180930276044, "train_macro_f1": 0.9294213003740428, "val_loss": 1.05849440276891, "val_acc": 
+0.721222169587873, "val_macro_f1": 0.6448763626630812, "elapsed_s": 827.4}
+{"ts": "2026-12-08T13:20:51.844834+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+5, "train_loss": 0.1399795420390433, "train_macro_f1": 0.9515565652065365, "val_loss": 1.1649471505283462, "val_acc": 
+0.6904310753197537, "val_macro_f1": 0.6366835499328185, "elapsed_s": 1094.5}
+{"ts": "2026-12-08T13:25:04.133371+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+6, "train_loss": 0.10946455816795234, "train_macro_f1": 0.9620062441405862, "val_loss": 1.1945935163923995, "val_acc": 
+0.6916153481762198, "val_macro_f1": 0.6394604807039757, "elapsed_s": 1346.8}
+{"ts": "2026-12-08T13:28:43.624535+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+7, "train_loss": 0.0942063215044088, "train_macro_f1": 0.9668977920743705, "val_loss": 1.374490904885162, "val_acc": 
+0.7010895310279488, "val_macro_f1": 0.6193809402574246, "elapsed_s": 1566.3}
+{"ts": "2026-12-08T13:32:54.956419+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+8, "train_loss": 0.08048431367230827, "train_macro_f1": 0.9736946555497829, "val_loss": 1.3568201844824441, "val_acc": 
+0.7032212221695878, "val_macro_f1": 0.6364309875581909, "elapsed_s": 1817.6}
+{"ts": "2026-12-08T13:37:02.753989+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+9, "train_loss": 0.0592228550253855, "train_macro_f1": 0.9825579409692935, "val_loss": 1.4684289435898839, "val_acc": 
+0.6892468024632875, "val_macro_f1": 0.6217111857907912, "elapsed_s": 2065.4}
+{"ts": "2026-12-08T13:37:02.754981+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "early stopping", 
+"epoch": 9, "best_epoch": 3}
+{"ts": "2026-12-08T13:39:53.553917+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "teste", 
+"accuracy": 0.721505603721717, "macro_f1": 0.6737365097850294}
+
+[B_finetune_dinov2_b_center_lrb2e-05_cv5f4_s1] test (melhor época 3)
+| classe | precisão | recall | F1 | suporte |
+|---|---|---|---|---|
+| alimentacao | 0.808 | 0.855 | 0.831 | 1261 |
+| bebendo | 0.644 | 0.431 | 0.516 | 109 |
+| ruminacao | 0.610 | 0.514 | 0.558 | 1271 |
+| deitado | 0.555 | 0.662 | 0.604 | 825 |
+| em_pe | 0.859 | 0.861 | 0.860 | 1263 |
+
+Acurácia 0.722 · macro-F1 0.674

@@ -1,0 +1,94 @@
+﻿Downloading: "https://download.pytorch.org/models/efficientnet_v2_s-dd5fe13b.pth" to C:\Users\paulobaliza/.cache\torch\hub\checkpoints\efficientnet_v2_s-dd5fe13b.pth
+.venv\Scripts\python : 
+No linha:1 caractere:520
++ ...  1, 2, 3) { .venv\Scripts\python scripts\train_behavior.py --mode fin ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  0%|          | 0.00/82.7M [00:00<?, ?B/s]
+  1%|▏         | 1.12M/82.7M [00:00<00:07, 11.3MB/s]
+  4%|▍         | 3.38M/82.7M [00:00<00:04, 18.0MB/s]
+  6%|▋         | 5.38M/82.7M [00:00<00:04, 16.5MB/s]
+ 10%|█         | 8.38M/82.7M [00:00<00:03, 20.8MB/s]
+ 15%|█▍        | 12.4M/82.7M [00:00<00:02, 27.0MB/s]
+ 18%|█▊        | 15.1M/82.7M [00:00<00:02, 24.9MB/s]
+ 22%|██▏       | 17.9M/82.7M [00:00<00:02, 25.3MB/s]
+ 25%|██▍       | 20.4M/82.7M [00:00<00:02, 25.2MB/s]
+ 29%|██▉       | 24.1M/82.7M [00:01<00:02, 28.9MB/s]
+ 33%|███▎      | 27.6M/82.7M [00:01<00:01, 30.8MB/s]
+ 38%|███▊      | 31.1M/82.7M [00:01<00:01, 32.3MB/s]
+ 41%|████▏     | 34.2M/82.7M [00:01<00:01, 31.1MB/s]
+ 45%|████▌     | 37.5M/82.7M [00:01<00:01, 31.5MB/s]
+ 49%|████▉     | 40.8M/82.7M [00:01<00:01, 32.0MB/s]
+ 54%|█████▎    | 44.2M/82.7M [00:01<00:01, 33.2MB/s]
+ 58%|█████▊    | 47.9M/82.7M [00:01<00:01, 34.2MB/s]
+ 62%|██████▏   | 51.4M/82.7M [00:01<00:00, 34.7MB/s]
+ 66%|██████▌   | 54.8M/82.7M [00:01<00:00, 34.7MB/s]
+ 70%|███████   | 58.1M/82.7M [00:02<00:00, 33.7MB/s]
+ 74%|███████▍  | 61.4M/82.7M [00:02<00:00, 33.7MB/s]
+ 78%|███████▊  | 64.8M/82.7M [00:02<00:00, 33.7MB/s]
+ 82%|████████▏ | 68.0M/82.7M [00:02<00:00, 33.5MB/s]
+ 86%|████████▌ | 71.2M/82.7M [00:02<00:00, 33.4MB/s]
+ 90%|█████████ | 74.5M/82.7M [00:02<00:00, 33.5MB/s]
+ 94%|█████████▍| 77.8M/82.7M [00:02<00:00, 33.0MB/s]
+ 98%|█████████▊| 81.0M/82.7M [00:02<00:00, 32.0MB/s]
+100%|██████████| 82.7M/82.7M [00:02<00:00, 30.3MB/s]
+{"ts": "2026-12-07T17:57:20.345801+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "início", "run": 
+"B_finetune_efficientnet_v2_s_center_s1", "mode": "finetune", "device": "cuda", "bf16": true, "batch_size": 16, 
+"trainable_params": 16468269, "n": {"train": 17566, "val": 4332, "test": 3413}, "train_dist": {"ruminacao": 4160, 
+"deitado": 3348, "em_pe": 5864, "alimentacao": 3673, "bebendo": 521}}
+{"ts": "2026-12-07T17:59:31.595504+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+1, "train_loss": 0.5355323182142611, "train_macro_f1": 0.7585437251148905, "val_loss": 0.7708439989942483, "val_acc": 
+0.7490766389658357, "val_macro_f1": 0.681119650292062, "elapsed_s": 131.2}
+{"ts": "2026-12-07T18:01:17.220503+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+2, "train_loss": 0.24976799458852325, "train_macro_f1": 0.9031801889699622, "val_loss": 0.8338212900737426, "val_acc": 
+0.7289935364727609, "val_macro_f1": 0.6729250253762518, "elapsed_s": 236.9}
+{"ts": "2026-12-07T18:03:03.458153+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+3, "train_loss": 0.15965634098480724, "train_macro_f1": 0.9431287402894262, "val_loss": 0.962543370895301, "val_acc": 
+0.7326869806094183, "val_macro_f1": 0.6164079946946923, "elapsed_s": 343.1}
+{"ts": "2026-12-07T18:04:49.950897+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+4, "train_loss": 0.11928344271272476, "train_macro_f1": 0.9563780315195437, "val_loss": 1.0158327258521362, "val_acc": 
+0.7548476454293629, "val_macro_f1": 0.6765184466666376, "elapsed_s": 449.6}
+{"ts": "2026-12-07T18:06:36.484977+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+5, "train_loss": 0.09795092662653652, "train_macro_f1": 0.9623991329784604, "val_loss": 1.038304276145231, "val_acc": 
+0.7506925207756233, "val_macro_f1": 0.6763173397045911, "elapsed_s": 556.1}
+{"ts": "2026-12-07T18:08:25.003538+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+6, "train_loss": 0.07730364855508232, "train_macro_f1": 0.9716956958140035, "val_loss": 1.2577152680321868, "val_acc": 
+0.7167590027700831, "val_macro_f1": 0.6377282653338202, "elapsed_s": 664.7}
+{"ts": "2026-12-07T18:10:13.307235+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+7, "train_loss": 0.06420198908183, "train_macro_f1": 0.9750720714059783, "val_loss": 1.1627947430802288, "val_acc": 
+0.7599261311172668, "val_macro_f1": 0.6947167503849779, "elapsed_s": 773.0}
+{"ts": "2026-12-07T18:11:56.752902+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+8, "train_loss": 0.059335325916372916, "train_macro_f1": 0.9780212741498673, "val_loss": 1.181860249824925, "val_acc": 
+0.7509233610341643, "val_macro_f1": 0.6732965720169061, "elapsed_s": 876.4}
+{"ts": "2026-12-07T18:13:30.063644+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+9, "train_loss": 0.050597895495270134, "train_macro_f1": 0.9833898728676782, "val_loss": 1.355337821723971, "val_acc": 
+0.747460757156048, "val_macro_f1": 0.6384437994122842, "elapsed_s": 969.7}
+{"ts": "2026-12-07T18:15:00.246095+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+10, "train_loss": 0.04447656665679687, "train_macro_f1": 0.9839755395485899, "val_loss": 1.5942943579036701, 
+"val_acc": 0.737072945521699, "val_macro_f1": 0.6601628895866543, "elapsed_s": 1059.9}
+{"ts": "2026-12-07T18:16:35.209392+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+11, "train_loss": 0.043068124855472255, "train_macro_f1": 0.985663071018541, "val_loss": 1.443146278133718, "val_acc": 
+0.7532317636195752, "val_macro_f1": 0.6666941652913383, "elapsed_s": 1154.9}
+{"ts": "2026-12-07T18:18:08.948009+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+12, "train_loss": 0.03882511516303023, "train_macro_f1": 0.9874530924658174, "val_loss": 1.520037052421413, "val_acc": 
+0.7511542012927055, "val_macro_f1": 0.6254269308245546, "elapsed_s": 1248.6}
+{"ts": "2026-12-07T18:19:43.442847+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+13, "train_loss": 0.04073199740009045, "train_macro_f1": 0.9858178248458749, "val_loss": 1.503948056395101, "val_acc": 
+0.7435364727608494, "val_macro_f1": 0.6722189347221198, "elapsed_s": 1343.1}
+{"ts": "2026-12-07T18:19:43.442847+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "early stopping", 
+"epoch": 13, "best_epoch": 7}
+{"ts": "2026-12-07T18:20:20.545350+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "teste", 
+"accuracy": 0.7723410489305597, "macro_f1": 0.7163131841758098}
+
+[B_finetune_efficientnet_v2_s_center_s1] test (melhor época 7)
+| classe | precisão | recall | F1 | suporte |
+|---|---|---|---|---|
+| alimentacao | 0.909 | 0.830 | 0.868 | 943 |
+| bebendo | 0.731 | 0.594 | 0.656 | 133 |
+| ruminacao | 0.804 | 0.740 | 0.771 | 1195 |
+| deitado | 0.376 | 0.572 | 0.453 | 306 |
+| em_pe | 0.813 | 0.855 | 0.834 | 836 |
+
+Acurácia 0.772 · macro-F1 0.716

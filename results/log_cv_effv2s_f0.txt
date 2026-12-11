@@ -1,0 +1,52 @@
+﻿.venv\Scripts\python : {"ts": "2026-12-07T19:49:40.864777+00:00", "level": "INFO", "logger": "cattle_monitor.train", 
+"msg": "início", "run": "B_finetune_efficientnet_v2_s_center_cv5f0_s1", "mode": "finetune", "device": "cuda", "bf16": 
+true, "batch_size": 16, "trainable_params": 16468269, "n": {"train": 17099, "val": 3839, "test": 4373}, "train_dist": 
+{"ruminacao": 4117, "em_pe": 5663, "deitado": 3085, "alimentacao": 3743, "bebendo": 491}}
+No linha:1 caractere:325
++ ...  in 0..4) { .venv\Scripts\python scripts\train_behavior.py --mode fin ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ({"ts": "2026-12...bebendo": 491}}:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+{"ts": "2026-12-07T19:51:42.977406+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+1, "train_loss": 0.5180734983399791, "train_macro_f1": 0.7780325328203916, "val_loss": 0.8726472057272103, "val_acc": 
+0.6506902839281062, "val_macro_f1": 0.6353352087693632, "elapsed_s": 122.1}
+{"ts": "2026-12-07T19:53:20.616020+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+2, "train_loss": 0.2101220041295577, "train_macro_f1": 0.9246820408486786, "val_loss": 0.830639640919769, "val_acc": 
+0.7262307892680385, "val_macro_f1": 0.7027902040223492, "elapsed_s": 219.7}
+{"ts": "2026-12-07T19:55:20.083646+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+3, "train_loss": 0.13503210748787603, "train_macro_f1": 0.9549669513675259, "val_loss": 0.7985025722844956, "val_acc": 
+0.775983328991925, "val_macro_f1": 0.7341772414529186, "elapsed_s": 339.2}
+{"ts": "2026-12-07T19:57:10.136747+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+4, "train_loss": 0.11096236531407729, "train_macro_f1": 0.9598233845351499, "val_loss": 0.9265006605334877, "val_acc": 
+0.7330033862985152, "val_macro_f1": 0.6910966964207481, "elapsed_s": 449.3}
+{"ts": "2026-12-07T19:58:51.140502+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+5, "train_loss": 0.08273790232573909, "train_macro_f1": 0.9671640208951218, "val_loss": 1.1711149089820498, "val_acc": 
+0.7285751497785882, "val_macro_f1": 0.6730953856466523, "elapsed_s": 550.3}
+{"ts": "2026-12-07T20:00:32.784575+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+6, "train_loss": 0.07339769505280039, "train_macro_f1": 0.972158986808059, "val_loss": 1.0888092410016836, "val_acc": 
+0.7429017973430581, "val_macro_f1": 0.6909766224622521, "elapsed_s": 651.9}
+{"ts": "2026-12-07T20:02:27.257699+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+7, "train_loss": 0.057834091272992265, "train_macro_f1": 0.9811879724766508, "val_loss": 1.156158917018036, "val_acc": 
+0.7392550143266475, "val_macro_f1": 0.6985475806288262, "elapsed_s": 766.4}
+{"ts": "2026-12-07T20:04:09.392742+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+8, "train_loss": 0.05721266550098044, "train_macro_f1": 0.9805881857249007, "val_loss": 1.0400395834324558, "val_acc": 
+0.781713988017713, "val_macro_f1": 0.7300166669494947, "elapsed_s": 868.5}
+{"ts": "2026-12-07T20:05:55.629075+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+9, "train_loss": 0.05116877746334334, "train_macro_f1": 0.9820563447850381, "val_loss": 0.9785771028694967, "val_acc": 
+0.7866631935399844, "val_macro_f1": 0.7256414707428277, "elapsed_s": 974.8}
+{"ts": "2026-12-07T20:05:55.629075+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "early stopping", 
+"epoch": 9, "best_epoch": 3}
+{"ts": "2026-12-07T20:06:37.719817+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "teste", 
+"accuracy": 0.696775668877201, "macro_f1": 0.6398838992300243}
+
+[B_finetune_efficientnet_v2_s_center_cv5f0_s1] test (melhor época 3)
+| classe | precisão | recall | F1 | suporte |
+|---|---|---|---|---|
+| alimentacao | 0.661 | 0.855 | 0.746 | 677 |
+| bebendo | 0.427 | 0.616 | 0.504 | 99 |
+| ruminacao | 0.533 | 0.733 | 0.617 | 918 |
+| deitado | 0.678 | 0.394 | 0.498 | 962 |
+| em_pe | 0.884 | 0.789 | 0.834 | 1717 |
+
+Acurácia 0.697 · macro-F1 0.640

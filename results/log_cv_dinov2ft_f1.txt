@@ -1,0 +1,82 @@
+﻿.venv\Scripts\python : 
+No linha:1 caractere:325
++ ...  in 0..4) { .venv\Scripts\python scripts\train_behavior.py --mode fin ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]
+Loading weights:  15%|█▌        | 34/223 [00:00<00:00, 298.86it/s]
+Loading weights:  29%|██▊       | 64/223 [00:00<00:00, 282.71it/s]
+Loading weights:  47%|████▋     | 105/223 [00:00<00:00, 334.95it/s]
+Loading weights: 100%|██████████| 223/223 [00:00<00:00, 677.02it/s]
+{"ts": "2026-12-08T12:10:20.862262+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "início", "run": 
+"B_finetune_dinov2_b_center_lrb2e-05_cv5f1_s1", "mode": "finetune", "device": "cuda", "bf16": true, "batch_size": 16, 
+"trainable_params": 16018693, "n": {"train": 16340, "val": 3430, "test": 5541}, "train_dist": {"em_pe": 6054, 
+"deitado": 3234, "alimentacao": 3306, "ruminacao": 3344, "bebendo": 402}}
+{"ts": "2026-12-08T12:12:54.778205+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+1, "train_loss": 0.5842886246987042, "train_macro_f1": 0.7304242411886734, "val_loss": 0.5368046502330213, "val_acc": 
+0.773469387755102, "val_macro_f1": 0.7070309964394682, "elapsed_s": 153.9}
+{"ts": "2026-12-08T12:14:48.393160+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+2, "train_loss": 0.36133255599251285, "train_macro_f1": 0.8437233511665712, "val_loss": 0.7628398239612579, "val_acc": 
+0.7320699708454811, "val_macro_f1": 0.6032928996577722, "elapsed_s": 267.5}
+{"ts": "2026-12-08T12:16:40.863168+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+3, "train_loss": 0.2599976450897927, "train_macro_f1": 0.9003268815170123, "val_loss": 0.7464334670877839, "val_acc": 
+0.7443148688046647, "val_macro_f1": 0.6752191077148048, "elapsed_s": 380.0}
+{"ts": "2026-12-08T12:18:33.952963+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+4, "train_loss": 0.17523311121728968, "train_macro_f1": 0.9339128059614353, "val_loss": 0.8046843195991161, "val_acc": 
+0.7664723032069971, "val_macro_f1": 0.6603588733526417, "elapsed_s": 493.1}
+{"ts": "2026-12-08T12:20:24.810961+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+5, "train_loss": 0.13549902275286732, "train_macro_f1": 0.9510298730948901, "val_loss": 1.0344013538005228, "val_acc": 
+0.7201166180758017, "val_macro_f1": 0.6429645142176986, "elapsed_s": 603.9}
+{"ts": "2026-12-08T12:22:13.340247+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+6, "train_loss": 0.107134292720996, "train_macro_f1": 0.9595985434122463, "val_loss": 1.0847885740399579, "val_acc": 
+0.7545189504373178, "val_macro_f1": 0.6708750703152415, "elapsed_s": 712.5}
+HTTP Error 429 thrown while requesting GET 
+https://huggingface.co/api/kernels/kernels-community/activation/tree/4f0a0db9ca95992e611290b1c22809ff9e261117/build
+WARNING:huggingface_hub.utils._http:HTTP Error 429 thrown while requesting GET 
+https://huggingface.co/api/kernels/kernels-community/activation/tree/4f0a0db9ca95992e611290b1c22809ff9e261117/build
+Retrying in 1s [Retry 1/5].
+WARNING:huggingface_hub.utils._http:Retrying in 1s [Retry 1/5].
+HTTP Error 429 thrown while requesting GET 
+https://huggingface.co/api/kernels/kernels-community/activation/tree/4f0a0db9ca95992e611290b1c22809ff9e261117/build
+WARNING:huggingface_hub.utils._http:HTTP Error 429 thrown while requesting GET 
+https://huggingface.co/api/kernels/kernels-community/activation/tree/4f0a0db9ca95992e611290b1c22809ff9e261117/build
+Retrying in 2s [Retry 2/5].
+WARNING:huggingface_hub.utils._http:Retrying in 2s [Retry 2/5].
+HTTP Error 429 thrown while requesting GET 
+https://huggingface.co/api/kernels/kernels-community/activation/tree/4f0a0db9ca95992e611290b1c22809ff9e261117/build
+WARNING:huggingface_hub.utils._http:HTTP Error 429 thrown while requesting GET 
+https://huggingface.co/api/kernels/kernels-community/activation/tree/4f0a0db9ca95992e611290b1c22809ff9e261117/build
+Retrying in 4s [Retry 3/5].
+WARNING:huggingface_hub.utils._http:Retrying in 4s [Retry 3/5].
+HTTP Error 429 thrown while requesting GET 
+https://huggingface.co/api/kernels/kernels-community/activation/tree/4f0a0db9ca95992e611290b1c22809ff9e261117/build
+WARNING:huggingface_hub.utils._http:HTTP Error 429 thrown while requesting GET 
+https://huggingface.co/api/kernels/kernels-community/activation/tree/4f0a0db9ca95992e611290b1c22809ff9e261117/build
+Retrying in 8s [Retry 4/5].
+WARNING:huggingface_hub.utils._http:Retrying in 8s [Retry 4/5].
+HTTP Error 429 thrown while requesting GET 
+https://huggingface.co/api/kernels/kernels-community/activation/tree/4f0a0db9ca95992e611290b1c22809ff9e261117/build
+WARNING:huggingface_hub.utils._http:HTTP Error 429 thrown while requesting GET 
+https://huggingface.co/api/kernels/kernels-community/activation/tree/4f0a0db9ca95992e611290b1c22809ff9e261117/build
+Retrying in 8s [Retry 5/5].
+WARNING:huggingface_hub.utils._http:Retrying in 8s [Retry 5/5].
+{"ts": "2026-12-08T12:24:24.992374+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+7, "train_loss": 0.08813684423530481, "train_macro_f1": 0.9711147703971552, "val_loss": 1.1826479505269676, "val_acc": 
+0.7373177842565598, "val_macro_f1": 0.6545187053648014, "elapsed_s": 844.1}
+{"ts": "2026-12-08T12:24:24.992374+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "early stopping", 
+"epoch": 7, "best_epoch": 1}
+{"ts": "2026-12-08T12:25:10.390083+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "teste", 
+"accuracy": 0.6881429344883595, "macro_f1": 0.6765889031070706}
+
+[B_finetune_dinov2_b_center_lrb2e-05_cv5f1_s1] test (melhor época 1)
+| classe | precisão | recall | F1 | suporte |
+|---|---|---|---|---|
+| alimentacao | 0.666 | 0.912 | 0.770 | 1278 |
+| bebendo | 0.683 | 0.754 | 0.717 | 285 |
+| ruminacao | 0.681 | 0.575 | 0.624 | 1977 |
+| deitado | 0.559 | 0.413 | 0.475 | 797 |
+| em_pe | 0.793 | 0.802 | 0.798 | 1204 |
+
+Acurácia 0.688 · macro-F1 0.677

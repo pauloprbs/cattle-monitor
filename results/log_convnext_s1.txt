@@ -1,0 +1,91 @@
+﻿Downloading: "https://download.pytorch.org/models/convnext_tiny-983f1562.pth" to C:\Users\paulobaliza/.cache\torch\hub\checkpoints\convnext_tiny-983f1562.pth
+.venv\Scripts\python : 
+No linha:1 caractere:302
++ ... tch {} } }; .venv\Scripts\python scripts\train_behavior.py --mode fin ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  0%|          | 0.00/109M [00:00<?, ?B/s]
+  0%|          | 128k/109M [00:00<03:27, 550kB/s]
+  0%|          | 384k/109M [00:00<02:00, 942kB/s]
+  1%|          | 896k/109M [00:00<00:54, 2.07MB/s]
+  1%|▏         | 1.62M/109M [00:00<00:31, 3.54MB/s]
+  3%|▎         | 3.12M/109M [00:00<00:16, 6.68MB/s]
+  4%|▍         | 4.75M/109M [00:00<00:11, 9.43MB/s]
+  7%|▋         | 7.25M/109M [00:01<00:08, 12.6MB/s]
+ 10%|█         | 11.0M/109M [00:01<00:05, 19.6MB/s]
+ 13%|█▎        | 13.9M/109M [00:01<00:04, 22.2MB/s]
+ 15%|█▍        | 16.2M/109M [00:01<00:05, 18.1MB/s]
+ 19%|█▉        | 21.0M/109M [00:01<00:03, 25.7MB/s]
+ 22%|██▏       | 23.9M/109M [00:01<00:03, 26.5MB/s]
+ 25%|██▍       | 26.8M/109M [00:01<00:03, 27.4MB/s]
+ 27%|██▋       | 29.6M/109M [00:01<00:03, 26.4MB/s]
+ 30%|██▉       | 32.4M/109M [00:01<00:02, 26.9MB/s]
+ 33%|███▎      | 35.8M/109M [00:02<00:02, 28.3MB/s]
+ 35%|███▌      | 38.6M/109M [00:02<00:02, 27.4MB/s]
+ 38%|███▊      | 41.6M/109M [00:02<00:02, 28.3MB/s]
+ 41%|████      | 44.5M/109M [00:02<00:02, 28.8MB/s]
+ 43%|████▎     | 47.4M/109M [00:02<00:02, 27.6MB/s]
+ 46%|████▌     | 50.1M/109M [00:02<00:02, 27.6MB/s]
+ 49%|████▊     | 53.1M/109M [00:02<00:02, 28.7MB/s]
+ 51%|█████▏    | 56.0M/109M [00:02<00:01, 28.9MB/s]
+ 54%|█████▍    | 59.0M/109M [00:02<00:01, 28.9MB/s]
+ 57%|█████▋    | 62.0M/109M [00:03<00:02, 23.7MB/s]
+ 59%|█████▉    | 64.5M/109M [00:03<00:02, 22.9MB/s]
+ 61%|██████▏   | 66.9M/109M [00:03<00:02, 20.8MB/s]
+ 65%|██████▍   | 70.9M/109M [00:03<00:01, 23.3MB/s]
+ 68%|██████▊   | 73.8M/109M [00:03<00:01, 24.6MB/s]
+ 70%|██████▉   | 76.4M/109M [00:03<00:01, 25.4MB/s]
+ 73%|███████▎  | 79.1M/109M [00:03<00:01, 25.8MB/s]
+ 75%|███████▍  | 81.8M/109M [00:03<00:01, 24.1MB/s]
+ 78%|███████▊  | 85.1M/109M [00:04<00:00, 26.3MB/s]
+ 80%|████████  | 87.8M/109M [00:04<00:00, 26.2MB/s]
+ 83%|████████▎ | 90.8M/109M [00:04<00:00, 27.6MB/s]
+ 86%|████████▌ | 93.9M/109M [00:04<00:00, 28.5MB/s]
+ 89%|████████▊ | 96.6M/109M [00:04<00:00, 28.2MB/s]
+ 91%|█████████ | 99.4M/109M [00:04<00:00, 27.6MB/s]
+ 94%|█████████▍| 102M/109M [00:04<00:00, 28.1MB/s] 
+ 97%|█████████▋| 106M/109M [00:04<00:00, 29.0MB/s]
+ 99%|█████████▉| 108M/109M [00:04<00:00, 29.0MB/s]
+100%|██████████| 109M/109M [00:04<00:00, 23.0MB/s]
+{"ts": "2026-12-07T17:27:39.326402+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "início", "run": 
+"B_finetune_convnext_tiny_center_s1", "mode": "finetune", "device": "cuda", "bf16": true, "batch_size": 16, 
+"trainable_params": 16522501, "n": {"train": 17566, "val": 4332, "test": 3413}, "train_dist": {"ruminacao": 4160, 
+"deitado": 3348, "em_pe": 5864, "alimentacao": 3673, "bebendo": 521}}
+{"ts": "2026-12-07T17:29:19.119215+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+1, "train_loss": 0.47272273055682296, "train_macro_f1": 0.7856645790900996, "val_loss": 0.7853636799151438, "val_acc": 
+0.739843028624192, "val_macro_f1": 0.6585981880271629, "elapsed_s": 99.8}
+{"ts": "2026-12-07T17:30:21.734205+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+2, "train_loss": 0.18292340509772478, "train_macro_f1": 0.9326941498385924, "val_loss": 0.9413135937335089, "val_acc": 
+0.7479224376731302, "val_macro_f1": 0.6030932470856449, "elapsed_s": 162.4}
+{"ts": "2026-12-07T17:31:26.372564+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+3, "train_loss": 0.11039787466767897, "train_macro_f1": 0.9566874645493442, "val_loss": 1.0385945859594772, "val_acc": 
+0.7479224376731302, "val_macro_f1": 0.6573629313591199, "elapsed_s": 227.0}
+{"ts": "2026-12-07T17:32:35.229274+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+4, "train_loss": 0.0738298642541015, "train_macro_f1": 0.9710373874158386, "val_loss": 1.3754907222817259, "val_acc": 
+0.7137580794090489, "val_macro_f1": 0.6128961191856438, "elapsed_s": 295.9}
+{"ts": "2026-12-07T17:33:38.006014+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+5, "train_loss": 0.058967975748633536, "train_macro_f1": 0.9770679001912674, "val_loss": 1.318739225680313, "val_acc": 
+0.7160664819944599, "val_macro_f1": 0.6074730381381492, "elapsed_s": 358.7}
+{"ts": "2026-12-07T17:34:40.648612+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+6, "train_loss": 0.044707589708084666, "train_macro_f1": 0.982406369178728, "val_loss": 1.6190506243688723, "val_acc": 
+0.7199907663896583, "val_macro_f1": 0.5891504282085185, "elapsed_s": 421.3}
+{"ts": "2026-12-07T17:35:43.291465+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "época", "epoch": 
+7, "train_loss": 0.038517464893884586, "train_macro_f1": 0.9866805689125563, "val_loss": 1.5057794650852558, 
+"val_acc": 0.7236842105263158, "val_macro_f1": 0.612865444904754, "elapsed_s": 484.0}
+{"ts": "2026-12-07T17:35:43.291465+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "early stopping", 
+"epoch": 7, "best_epoch": 1}
+{"ts": "2026-12-07T17:36:22.848454+00:00", "level": "INFO", "logger": "cattle_monitor.train", "msg": "teste", 
+"accuracy": 0.7541752124230882, "macro_f1": 0.7023714992616797}
+
+[B_finetune_convnext_tiny_center_s1] test (melhor época 1)
+| classe | precisão | recall | F1 | suporte |
+|---|---|---|---|---|
+| alimentacao | 0.859 | 0.920 | 0.889 | 943 |
+| bebendo | 0.643 | 0.692 | 0.667 | 133 |
+| ruminacao | 0.832 | 0.671 | 0.743 | 1195 |
+| deitado | 0.345 | 0.569 | 0.429 | 306 |
+| em_pe | 0.807 | 0.763 | 0.784 | 836 |
+
+Acurácia 0.754 · macro-F1 0.702

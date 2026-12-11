@@ -1,0 +1,19 @@
+﻿.venv\Scripts\python : 
+No linha:1 caractere:407
++ ... t_clip.txt; .venv\Scripts\python scripts\extract_fm_features.py --bac ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/223 [00:00<?, ?it/s]
+Loading weights:  21%|██        | 46/223 [00:00<00:00, 450.71it/s]
+Loading weights: 100%|██████████| 223/223 [00:00<00:00, 1288.79it/s]
+64/25311 (8 s)
+3264/25311 (20 s)
+6464/25311 (32 s)
+9664/25311 (44 s)
+12864/25311 (56 s)
+16064/25311 (68 s)
+19264/25311 (81 s)
+22464/25311 (95 s)
+(25311, 1536) -> C:\Users\paulobaliza\personal\cattle-monitor\data\cbvd-5-prep\features_dinov2_b_c224.npz (107 s)
