@@ -1,0 +1,85 @@
+{
+  "accuracy": 0.6744269987366901,
+  "macro_f1": 0.6735020474541396,
+  "per_class": {
+    "alimentacao": {
+      "precision": 0.665140240412135,
+      "recall": 0.9092331768388107,
+      "f1": 0.7682644628099173,
+      "support": 1278
+    },
+    "bebendo": {
+      "precision": 0.7847533632286996,
+      "recall": 0.6140350877192983,
+      "f1": 0.6889763779527559,
+      "support": 285
+    },
+    "ruminacao": {
+      "precision": 0.7098360655737705,
+      "recall": 0.438037430450177,
+      "f1": 0.5417578980294026,
+      "support": 1977
+    },
+    "deitado": {
+      "precision": 0.49127906976744184,
+      "recall": 0.6361355081555834,
+      "f1": 0.5544013121924549,
+      "support": 797
+    },
+    "em_pe": {
+      "precision": 0.778620166793025,
+      "recall": 0.8529900332225914,
+      "f1": 0.8141101862861673,
+      "support": 1204
+    }
+  },
+  "confusion_matrix": [
+    [
+      1162,
+      2,
+      29,
+      7,
+      78
+    ],
+    [
+      1,
+      175,
+      0,
+      1,
+      108
+    ],
+    [
+      514,
+      0,
+      866,
+      499,
+      98
+    ],
+    [
+      0,
+      0,
+      282,
+      507,
+      8
+    ],
+    [
+      70,
+      46,
+      43,
+      18,
+      1027
+    ]
+  ],
+  "classes": [
+    "alimentacao",
+    "bebendo",
+    "ruminacao",
+    "deitado",
+    "em_pe"
+  ],
+  "run": "B_finetune_efficientnet_v2_s_augs_center_cv5f1_s1",
+  "best_epoch": 1,
+  "val_macro_f1": 0.6949679448062462,
+  "train_time_s": 1579.9,
+  "trainable_params": 16468269
+}
