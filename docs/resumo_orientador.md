@@ -132,7 +132,10 @@ Causas encontradas para o erro ruminação ↔ deitado:
 
 1. **Rótulo intermitente:** 19% das trilhas de vacas deitadas alternam entre as duas classes em
    poucos segundos.
-2. **Prior varia entre vídeos:** a fração de ruminação entre deitadas vai de 49% a 86%.
+2. **Prior varia entre conjuntos de vídeos:** a fração de ruminação entre vacas deitadas vai de
+   47% a 71% entre as partições da validação cruzada, e chegou a 86% no teste da divisão fixa
+   (contra 60% no treino). Quando a imagem não decide, o modelo segue a proporção do treino e
+   erra quando ela muda.
 3. **Atalho de iluminação:** o modelo associa dia/noite (infravermelho) à classe.
 4. **Sinal de mastigação fraco:** um diagnóstico de movimento na caixa separa pouco as duas
    classes (AUC 0,56–0,58 no teste), com 112 ou 224 px.
@@ -150,6 +153,18 @@ Causas encontradas para o erro ruminação ↔ deitado:
 | YOLO11n | BoT-SORT, ajustado | **0,401** | 0,944 | **0,379** | **165** |
 | caixas anotadas (oráculo) | BoT-SORT, padrão | 0,695 | 1,000 | 0,594 | 58 |
 | paper do 8-Calves (YOLOv8m) | BoT-SORT, padrão | — | 0,922 | 0,269 | — |
+
+O que cada métrica mede (todas usam IoU ≥ 0,5 entre caixa prevista e anotada como acerto):
+
+| métrica | mede | nosso valor (BoT-SORT ajustado) | leitura |
+|---|---|---|---|
+| mAP50 / mAP50:95 | detecção: precisão × recall do detector; a segunda exige caixas mais justas (IoU 0,5 a 0,95) | 0,985 / 0,633 | acha praticamente todas as bezerras; caixas nem sempre justas |
+| MOTA | 1 − (perdidas + falsas + trocas) / total de caixas; cada troca conta uma vez só | 0,944 | dominada pela detecção; quase não vê as trocas |
+| IDF1 | F1 de identidade: fração do tempo em que cada animal mantém o ID certo | 0,379 | ID certo em ~38% do tempo |
+| HOTA = √(DetA × AssA) | equilíbrio entre detecção (DetA) e associação (AssA) | 0,401 (DetA 0,761, AssA 0,212) | detecção boa, associação fraca |
+| trocas de ID/h | quantas vezes um animal real mudou de ID | 165 | ~1 troca a cada 20 s, somando as 8 |
+
+**O problema não é encontrar os animais, é saber quem é quem.**
 
 - Com a configuração padrão reproduzimos o paper (IDF1 ~0,27); o ajuste reduz as trocas de
   identidade em ~3×.
