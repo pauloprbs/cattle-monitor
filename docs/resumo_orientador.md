@@ -1,7 +1,6 @@
-# Resumo para o orientador: metodologia e resultados (até 16/12/2026)
+# Metodologia e Resultados (até 16/12/2026)
 
-Documento curto para a conversa de alinhamento. Os detalhes de cada experimento estão em
-[`diario_experimentos.md`](diario_experimentos.md) e as tabelas completas em `results/`.
+Os detalhes de cada experimento estão em [`diario_experimentos.md`](diario_experimentos.md) e as tabelas completas em `results/`.
 
 ## 1. Pipeline e onde estamos
 
@@ -57,7 +56,27 @@ aparecer no treino e no teste; o teste mede generalização para clipes novos do
 - Só de trocar os vídeos de teste, o macro-F1 de um mesmo modelo varia de 0,645 a 0,735 entre
   os folds. **Um número de divisão única tem ±3–4 pp de ruído.**
 
-### 2.4 Modelos
+### 2.4 Como os outros trabalhos dividem os dados
+
+| trabalho | divisão | avaliação |
+|---|---|---|
+| Li et al. 2024 (artigo do CBVD-5) | aleatória por amostra, 70:20:10 (segundo o *Animals* 2026; não confirmado no original) | mAP, detecção multirrótulo |
+| Li et al., *Animals* 2026 (comparável) | própria, por vídeo, estratificada pela classe dominante: 295/98/99 de 492 vídeos | divisão única, sem validação cruzada |
+| este trabalho | própria, por blocos de 10 vídeos contíguos (537 vídeos) | validação cruzada de 5 partições |
+
+- O *Animals* 2026 também divide por vídeo para evitar vazamento e reconhece que não consegue
+  garantir vacas e câmeras diferentes entre os conjuntos. A comparação com ele é válida.
+- Nenhum trabalho lido menciona que o teste oficial é cópia da validação nem os vídeos repetidos
+  entre treino e validação. A busca não foi exaustiva, então isso vai como achado documentado,
+  não como "ninguém notou".
+- Diferenças a nosso favor: blocos contíguos mantêm vídeos da mesma gravação juntos (a
+  estratificação por vídeo pode separá-los), e a validação cruzada mede o efeito da escolha dos
+  vídeos de teste. Segundo o artigo, as sementes variam ~0,6 pp; entre folds, variamos ±3–4 pp.
+- Diferença a registrar: eles usam 492 vídeos e nós 537; o conjunto não é idêntico.
+- A conferir nos PDFs antes de citar: a divisão aleatória do artigo original e a frase sobre as
+  sementes do *Animals* 2026 (lida de forma parcial).
+
+### 2.5 Modelos
 
 Entrada: recorte quadrado da caixa da vaca (224 px). Todos os modelos partem de pesos
 pré-treinados (**transfer learning**), de duas formas:
@@ -77,7 +96,7 @@ Sobre isso:
 - Treino: AdamW, perda ponderada pela frequência das classes, bf16, parada antecipada pelo
   macro-F1 da validação.
 
-### 2.5 Resultados (validação cruzada, macro-F1 com média na trilha)
+### 2.6 Resultados (validação cruzada, macro-F1 com média na trilha)
 
 | modelo | treino | macro-F1 (média ± dp dos folds) | agregado | acurácia |
 |---|---|---|---|---|
@@ -99,7 +118,7 @@ Leitura:
   cruzada (mais exigente) e com frame único. Ressalva: a combinação do ensemble foi escolhida
   olhando o resultado agregado; o ensemble de todos os modelos (0,716) serve de limite inferior.
 
-### 2.6 O que não funcionou (e por quê)
+### 2.7 O que não funcionou (e por quê)
 
 | tentativa | resultado |
 |---|---|
